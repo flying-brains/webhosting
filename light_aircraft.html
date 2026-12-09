@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>경비행기 3D 모델</title>
+<meta name="claude:search" content="Three.js로 만든 고익 단발 경비행기 3D 모델 뷰어. 드래그로 돌려 보고 휠로 확대하며, 엔진 시동, 비행 모드, 자동 회전, 와이어프레임, 도색 색상을 바꿀 수 있다. 하늘색 배경 위 계류장에 흰 기체가 서 있고 프로펠러가 돈다. 비행기 모델링, 3D 프로펠러 비행기, WebGL 데모.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밝고 상쾌한 비행장 포스터, 기체가 주인공
+   IDEA: 격납고 앞 계류장의 전시 기체와 조종석 스위치 패널
+   PICTURE: 화면 전체를 채우는 실시간 3D 경비행기, 구름이 흐르는 하늘
+   COLOUR and TYPE: 하늘 파랑 바탕, 흰 기체, 신호 주황 포인트 / Barlow Condensed + Barlow
+   LAYOUT: 전면 캔버스, 좌상단 제목, 우상단 제원, 하단 스위치 패널(좁으면 줄바꿈) */
+:root{color-scheme:light dark;--sky1:light-dark(#6fb3e6,#0e1a30);--sky2:light-dark(#eaf4fb,#3a3f63);--ink:light-dark(#0e2236,#eef3fa);--panel:light-dark(rgba(255,255,255,.82),rgba(14,24,42,.8));--line:light-dark(rgba(14,34,54,.14),rgba(238,243,250,.16));--acc:#f26b1d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 78%)}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+header{position:fixed;top:clamp(14px,3vw,32px);left:clamp(14px,3vw,36px);max-width:440px;pointer-events:none}
+h1{font:700 clamp(32px,5vw,52px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px;text-wrap:balance;word-break:keep-all}
+header p{margin:0;font-size:16px;opacity:.82}
+.spec{position:fixed;top:clamp(14px,3vw,32px);right:clamp(14px,3vw,36px);background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:auto auto;gap:2px 18px;font-size:14px}
+.spec dt{opacity:.7}.spec dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
+.panel{position:fixed;left:50%;bottom:clamp(12px,3vw,28px);transform:translateX(-50%);width:min(860px,calc(100% - 24px));background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+button{font:700 15px Barlow,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button .led{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.25}
+button[aria-pressed=true]{border-color:var(--acc)}
+button[aria-pressed=true] .led{background:var(--acc);opacity:1;box-shadow:0 0 8px var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sw{display:flex;gap:6px;align-items:center;padding-left:6px}
+.sw span{font-size:14px;opacity:.75;margin-right:2px}
+.sw button{width:44px;padding:0;justify-content:center}
+.sw button i{width:22px;height:22px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.8)}
+.sw button[aria-pressed=true]{border-width:2px}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;pointer-events:none}
+@media(max-width:600px){.spec{display:none}header p{font-size:14px}.panel button{padding:0 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<header>
+  <h1>4인승 고익 단발 경비행기</h1>
+  <p>드래그해서 돌려 보고, 휠이나 두 손가락으로 확대하세요.</p>
+</header>
+<dl class="spec">
+  <dt>전장</dt><dd>7.4 m</dd>
+  <dt>날개폭</dt><dd>10.4 m</dd>
+  <dt>전고</dt><dd>3.1 m</dd>
+  <dt>프로펠러</dt><dd>2엽 · 1.9 m</dd>
+</dl>
+<div class="panel" role="toolbar" aria-label="기체 조작">
+  <button id="bEngine" aria-pressed="false"><span class="led"></span>엔진 시동</button>
+  <button id="bFly" aria-pressed="false"><span class="led"></span>비행 모드</button>
+  <button id="bRot" aria-pressed="true"><span class="led"></span>자동 회전</button>
+  <button id="bWire" aria-pressed="false"><span class="led"></span>와이어프레임</button>
+  <div class="sw" id="sw"><span>도색</span></div>
+</div>
+<div id="load">3D 모델 불러오는 중…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 렌더러 / 장면 ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+stage.appendChild(renderer.domElement);
+$('load').remove();
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
+camera.position.set(9, 3.2, 10);
+/* 간단한 궤도 카메라: 드래그 회전, 휠/핀치 확대, 관성 */
+const controls = {autoRotate:!reduce, maxPolarAngle:Math.PI*0.53, th:0.74, ph:1.27, r:13.9, vt:0, vp:0,
+  update(){
+    if (this.autoRotate) this.th += 0.0025;
+    this.th += this.vt; this.ph += this.vp; this.vt *= 0.9; this.vp *= 0.9;
+    this.ph = Math.max(0.15, Math.min(this.maxPolarAngle, this.ph));
+    camera.position.set(this.r*Math.sin(this.ph)*Math.sin(this.th), this.r*Math.cos(this.ph), this.r*Math.sin(this.ph)*Math.cos(this.th));
+    camera.lookAt(0,0,0);
+  }};
+{
+  const el = renderer.domElement, pts = new Map(); let pinch = 0;
+  el.addEventListener('pointerdown', e=>{ el.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); });
+  el.addEventListener('pointermove', e=>{
+    const o = pts.get(e.pointerId); if(!o) return;
+    if (pts.size===1){ controls.vt = -(e.clientX-o[0])*0.005; controls.vp = -(e.clientY-o[1])*0.005; }
+    pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if (pts.size===2){ const [a,b]=[...pts.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) zoom(pinch/d); pinch=d; }
+  });
+  const up = e=>{ pts.delete(e.pointerId); pinch=0; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  const zoom = k=>{ controls.r = Math.max(5, Math.min(30, controls.r*k)); };
+  el.addEventListener('wheel', e=>{ e.preventDefault(); zoom(Math.exp(e.deltaY*0.001)); }, {passive:false});
+}
+
+scene.add(new THREE.HemisphereLight(0xdff0ff, 0x8a7f6a, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 1.05);
+sun.position.set(6, 12, 5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-9, right:9, top:9, bottom:-9, near:1, far:40});
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+/* ---------- 재질 ---------- */
+const M = {
+  body:  new THREE.MeshStandardMaterial({color:0xf6f7f9, roughness:0.35, metalness:0.1}),
+  acc:   new THREE.MeshStandardMaterial({color:0xf26b1d, roughness:0.4, metalness:0.1}),
+  glass: new THREE.MeshStandardMaterial({color:0x1d2c3c, roughness:0.08, metalness:0.6}),
+  dark:  new THREE.MeshStandardMaterial({color:0x2a2d33, roughness:0.6}),
+  metal: new THREE.MeshStandardMaterial({color:0xb8bec6, roughness:0.3, metalness:0.8}),
+  tire:  new THREE.MeshStandardMaterial({color:0x1b1b1d, roughness:0.9}),
+};
+const all = Object.values(M);
+
+/* ---------- 동체: 회전체 + 꼬리 들림 변형 ---------- */
+const prof = new THREE.SplineCurve([
+  [0,0.1],[0.6,0.17],[2,0.34],[3.5,0.52],[4.4,0.61],[5.6,0.63],[6.4,0.57],[6.95,0.47],[7.3,0.28]
+].map(([y,r]) => new THREE.Vector2(y,r))).getPoints(80);
+const rAt = y => { for (let i=1;i<prof.length;i++){ const a=prof[i-1], b=prof[i]; if (y<=b.x) return a.y+(b.y-a.y)*(y-a.x)/(b.x-a.x); } return prof.at(-1).y; };
+const L = 7.3, HALF = L/2;
+function shape(geo){            // 세로축 회전체를 기수 +x 방향으로 눕히고 꼬리를 위로 들어 올림
+  geo.rotateZ(-Math.PI/2); geo.translate(-HALF,0,0);
+  const p = geo.attributes.position;
+  for (let i=0;i<p.count;i++){ const x=p.getX(i); if (x<1) p.setY(i, p.getY(i) + 0.3*Math.pow((1-x)/(1+HALF),1.4)); }
+  geo.computeVertexNormals(); return geo;
+}
+function lathe(y0,y1,phi0,phiLen,mat,off=0.008){   // 동체 표면에 붙는 띠 (창문, 줄무늬)
+  const pts=[]; for(let i=0;i<=16;i++){ const y=y0+(y1-y0)*i/16; pts.push(new THREE.Vector2(rAt(y)+off,y)); }
+  return new THREE.Mesh(shape(new THREE.LatheGeometry(pts,24,phi0,phiLen)), mat);
+}
+const plane = new THREE.Group(); scene.add(plane);
+const fusePts = [new THREE.Vector2(0,0), ...prof.map(v=>new THREE.Vector2(v.y,v.x)), new THREE.Vector2(0,L)];
+plane.add(new THREE.Mesh(shape(new THREE.LatheGeometry(fusePts,48)), M.body));
+const TAU = Math.PI*2;
+plane.add(lathe(5.55,6.35,1.5*Math.PI-0.8,1.6,M.glass));      // 앞유리
+for (const s of [1,-1]){
+  const c = s>0 ? TAU-0.62 : Math.PI+0.62;
+  plane.add(lathe(4.25,5.5,c-0.42,0.84,M.glass));                // 옆 창문
+  plane.add(lathe(3.5,4.1,c-0.3,0.6,M.glass));                   // 뒷 창문
+  const sc = s>0 ? 0.28 : Math.PI-0.28;
+  plane.add(lathe(0.6,6.9,sc-0.09,0.18,M.acc,0.01));             // 옆 줄무늬
+}
+plane.add(lathe(6.55,7.3,0,TAU,M.acc,0.006));                    // 카울링 띠
+
+/* ---------- 날개 (NACA 2412 단면 압출) ---------- */
+function airfoil(c, t=0.12, m=0.02, p=0.4){
+  const up=[], lo=[];
+  for (let i=0;i<=20;i++){
+    const x=(1-Math.cos(Math.PI*i/20))/2;
+    const yt=5*t*(0.2969*Math.sqrt(x)-0.126*x-0.3516*x*x+0.2843*x**3-0.1015*x**4);
+    const yc= x<p ? m/(p*p)*(2*p*x-x*x) : m/((1-p)**2)*((1-2*p)+2*p*x-x*x);
+    up.push(new THREE.Vector2(-x*c,(yc+yt)*c)); lo.push(new THREE.Vector2(-x*c,(yc-yt)*c));
+  }
+  const s=new THREE.Shape(); const pts=[...up.reverse(), ...lo.slice(1)];
+  s.moveTo(pts[0].x,pts[0].y); pts.slice(1).forEach(v=>s.lineTo(v.x,v.y)); return s;
+}
+function surface(c, span, t, mat, sign){
+  const g=new THREE.ExtrudeGeometry(airfoil(c,t),{depth:span,bevelEnabled:false});
+  if (sign<0) g.translate(0,0,-span);
+  g.computeVertexNormals(); return new THREE.Mesh(g,mat);
+}
+const DIH = 0.03;
+for (const s of [1,-1]){
+  const w = new THREE.Group(); w.position.set(1.9,0.64,0); w.rotation.x = -s*DIH; plane.add(w);
+  w.add(surface(1.5,5.2,0.12,M.body,s));
+  const tip = surface(1.52,0.25,0.125,M.acc,s); tip.position.set(0.01,-0.005,s*4.98); w.add(tip);
+  const ail = new THREE.Mesh(new THREE.BoxGeometry(0.01,0.01,2.0),M.dark); ail.position.set(-1.18,0.07,s*3.6); w.add(ail); // 보조익 경계선
+}
+
+/* ---------- 꼬리날개 ---------- */
+const stab=[], tailY=0.32;
+for (const s of [1,-1]){
+  const st = surface(0.55,1.7,0.09,M.body,s); st.position.set(-2.9,tailY,0); plane.add(st);
+  const pv = new THREE.Group(); pv.position.set(-3.45,tailY+0.02,0); plane.add(pv); stab.push(pv);
+  const el = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.035,1.6),M.body); el.position.set(-0.175,0,s*0.85); pv.add(el);
+}
+const finS = new THREE.Shape();
+finS.moveTo(-2.4,0.25); finS.lineTo(-3.25,1.7); finS.lineTo(-3.5,1.72); finS.lineTo(-3.5,0.3); finS.closePath();
+const finG = new THREE.ExtrudeGeometry(finS,{depth:0.07,bevelEnabled:false}); finG.translate(0,0,-0.035);
+plane.add(new THREE.Mesh(finG,M.body));
+const rudder = new THREE.Group(); rudder.position.set(-3.5,0,0); plane.add(rudder);
+const rudS = new THREE.Shape(); rudS.moveTo(0,0.38); rudS.lineTo(0,1.72); rudS.lineTo(-0.28,1.66); rudS.lineTo(-0.38,0.4); rudS.closePath();
+const rudG = new THREE.ExtrudeGeometry(rudS,{depth:0.05,bevelEnabled:false}); rudG.translate(0,0,-0.025);
+rudder.add(new THREE.Mesh(rudG,M.acc));
+
+/* ---------- 지주, 착륙장치 ---------- */
+const UP = new THREE.Vector3(0,1,0);
+function rod(a,b,r,mat){
+  const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),mat);
+  m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP,d.normalize()); plane.add(m); return m;
+}
+function wheel(x,y,z,r){
+  const g=new THREE.Group(); g.position.set(x,y,z); plane.add(g);
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.13,24),M.tire); t.rotation.x=Math.PI/2; g.add(t);
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(r*0.45,r*0.45,0.14,16),M.metal); h.rotation.x=Math.PI/2; g.add(h);
+  const f=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),M.body); f.scale.set(r*2.1,r*1.15,0.11); f.position.y=r*0.25; g.add(f);
+}
+for (const s of [1,-1]){
+  rod([1.0,-0.35,s*0.5],[1.05,0.66,s*2.7],0.035,M.metal);       // 날개 지주
+  rod([0.6,-0.5,s*0.35],[0.55,-1.13,s*1.1],0.04,M.metal);       // 주 착륙장치
+  wheel(0.55,-1.13,s*1.15,0.22);
+}
+rod([3.0,-0.4,0],[3.1,-1.15,0],0.04,M.metal);                   // 앞 착륙장치
+wheel(3.1,-1.15,0,0.2);
+{ const an=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.4,0.02),M.dark); an.position.set(-1.2,-0.36,0); plane.add(an); } // 안테나
+
+/* ---------- 프로펠러 ---------- */
+const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.27,0.5,32),M.acc);
+spinner.rotation.z=-Math.PI/2; spinner.position.x=HALF+0.25; plane.add(spinner);
+const prop = new THREE.Group(); prop.position.x=HALF+0.12; plane.add(prop);
+for (const a of [0,Math.PI]){
+  const b=new THREE.Group(); b.rotation.x=a; prop.add(b);
+  const bl=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.82,0.13),M.dark); bl.position.y=0.5; bl.rotation.y=0.35; b.add(bl);
+  const tip=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.08,0.132),M.acc); tip.position.y=0.87; tip.rotation.y=0.35; b.add(tip);
+}
+const discM = new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+const disc = new THREE.Mesh(new THREE.CircleGeometry(0.92,48),discM); disc.rotation.y=Math.PI/2; prop.add(disc);
+
+plane.traverse(o=>{ if(o.isMesh && o!==disc){ o.castShadow=true; o.receiveShadow=true; } });
+
+/* ---------- 계류장 바닥 ---------- */
+const GY = -1.35;
+const padM = new THREE.MeshStandardMaterial({color:0x6b737c,roughness:0.95,transparent:true});
+const pad = new THREE.Mesh(new THREE.CircleGeometry(9,64),padM); pad.rotation.x=-Math.PI/2; pad.position.y=GY; pad.receiveShadow=true; scene.add(pad);
+const lineM = new THREE.MeshBasicMaterial({color:0xf3c623,transparent:true});
+const ln = new THREE.Mesh(new THREE.PlaneGeometry(17,0.12),lineM); ln.rotation.x=-Math.PI/2; ln.position.y=GY+0.002; scene.add(ln);
+const ring = new THREE.Mesh(new THREE.RingGeometry(3.4,3.52,64),lineM); ring.rotation.x=-Math.PI/2; ring.position.set(0.8,GY+0.002,0); scene.add(ring);
+
+/* ---------- 구름 ---------- */
+const cloudM = new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.92});
+const clouds=[]; const ball=new THREE.SphereGeometry(1,16,12);
+for (let i=0;i<14;i++){
+  const c=new THREE.Group();
+  for (let j=0;j<5;j++){ const m=new THREE.Mesh(ball,cloudM); const s=1.2+Math.random()*1.6; m.scale.set(s,s*0.7,s); m.position.set((j-2)*1.6+Math.random(),Math.random()*0.8,Math.random()*1.5); c.add(m); }
+  const side = i%2 ? 1 : -1;
+  c.position.set(-60+Math.random()*120, -8+Math.random()*16, side*(18+Math.random()*30));
+  scene.add(c); clouds.push(c);
+}
+
+/* ---------- 조작 ---------- */
+const state = {engine:false, fly:false, wire:false};
+const setP = (b,v)=>b.setAttribute('aria-pressed',String(v));
+$('bEngine').onclick = ()=>{ state.engine=!state.engine; if(!state.engine && state.fly){ state.fly=false; setP($('bFly'),false); } setP($('bEngine'),state.engine); $('bEngine').lastChild.textContent = state.engine?'엔진 정지':'엔진 시동'; };
+$('bFly').onclick = ()=>{ state.fly=!state.fly; if(state.fly && !state.engine) $('bEngine').click(); setP($('bFly'),state.fly); controls.maxPolarAngle = state.fly ? Math.PI : Math.PI*0.53; };
+$('bRot').onclick = ()=>{ controls.autoRotate=!controls.autoRotate; setP($('bRot'),controls.autoRotate); };
+$('bWire').onclick = ()=>{ state.wire=!state.wire; all.forEach(m=>m.wireframe=state.wire); setP($('bWire'),state.wire); };
+const colors = [['신호 주황',0xf26b1d],['비행 빨강',0xc8102e],['짙은 남색',0x1f3a73],['초록',0x1b7f5a]];
+$('sw').insertAdjacentHTML('beforeend', colors.map(([n,c],i)=>`<button data-i="${i}" aria-label="${n}" aria-pressed="${i===0}"><i style="background:#${c.toString(16).padStart(6,'0')}"></i></button>`).join(''));
+$('sw').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  M.acc.color.setHex(colors[b.dataset.i][1]);
+  $('sw').querySelectorAll('button').forEach(x=>setP(x,x===b));
+});
+
+/* ---------- 크기, 애니메이션 ---------- */
+function resize(){ const w=stage.clientWidth, h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov = w<600 ? 50 : 38; camera.updateProjectionMatrix(); }
+const ro = new ResizeObserver(resize); ro.observe(stage); resize();
+
+const clock = new THREE.Clock();
+let spin=0, f=0, t=0;
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),0.05); t+=dt;
+  spin += ((state.engine ? (state.fly?70:38) : 0) - spin) * Math.min(1,dt*(state.engine?1.2:0.6));
+  prop.rotation.x += spin*dt;
+  discM.opacity = Math.min(1,spin/45)*0.22;
+  f += ((state.fly?1:0)-f)*Math.min(1,dt*1.2);
+  const k = reduce ? 0 : 1;
+  plane.position.y = f*(0.9 + k*Math.sin(t*0.8)*0.15);
+  plane.rotation.x = f*k*Math.sin(t*0.5)*0.14;
+  plane.rotation.z = f*(0.04 + k*Math.sin(t*0.7)*0.02);
+  rudder.rotation.y = f*k*Math.sin(t*0.5)*0.3;
+  stab.forEach(p=>p.rotation.z = f*k*Math.sin(t*0.7+0.6)*0.25);
+  padM.opacity = lineM.opacity = 1-f;
+  pad.visible = ln.visible = ring.visible = f<0.99;
+  for (const c of clouds){ c.position.x -= dt*(2+22*f)*(reduce?0:1); if(c.position.x<-70) c.position.x=70; }
+  controls.update();
+  renderer.render(scene,camera);
+});
+}
+</script>
+</body>
+</html>
