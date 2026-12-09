@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>경비행기 바다 비행</title>
+<meta name="claude:search" content="Three.js로 만든 아케이드 비행 게임. 경비행기를 3인칭 시점으로 따라가며 섬이 흩어진 끝없는 바다 위를 난다. 키보드나 터치 조이스틱으로 조종하고 손을 떼면 기체가 수평으로 돌아온다. 연기처럼 부드러운 구름, 반짝이는 바다, 저폴리 섬. 비행 시뮬레이터, 플라이트 게임, WebGL 데모.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 맑은 날 남쪽 바다 위를 나는 상쾌한 아케이드 비행
+   IDEA: 경비행기 조종석 계기판과 바다 지도
+   PICTURE: 화면 전체가 바다·하늘·섬, 그 위를 나는 기체를 뒤에서 따라감
+   COLOUR and TYPE: 바다 청록, 하늘 파랑, 신호 주황 포인트 / Barlow Condensed + Barlow
+   LAYOUT: 전면 캔버스, 좌상단 계기, 우상단 버튼, 하단 터치 조이스틱과 가속 버튼 */
+:root{color-scheme:light;--ink:#0e2236;--panel:rgba(255,255,255,.78);--line:rgba(14,34,54,.14);--acc:#f26b1d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden;background:#9fcbe8;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;display:flex;gap:6px;pointer-events:none}
+.g{background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:6px 12px;min-width:84px}
+.g small{display:block;font-size:13px;opacity:.7;line-height:1.2}
+.g b{font:700 22px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.g b i{font:500 13px Barlow,sans-serif;font-style:normal;opacity:.7;margin-left:2px}
+.tr{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;gap:6px}
+button{font:700 15px Barlow,sans-serif;color:var(--ink);background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:none}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#boost{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;font-size:16px;display:none}
+#boost.on{background:var(--acc);color:#fff}
+body.touch #boost{display:block}
+#joy{position:fixed;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);pointer-events:none;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#hint{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity 1s}
+body.touch #hint{bottom:auto;top:84px}
+#msg{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font:700 clamp(32px,6vw,52px)/1.05 "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 2px 16px rgba(0,40,70,.5);pointer-events:none;opacity:0;transition:opacity .4s;text-align:center}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(20,70,110,.35),rgba(10,40,70,.6));padding:16px}
+#start .card{background:rgba(255,255,255,.92);border-radius:20px;padding:clamp(20px,4vw,32px);max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,30,60,.35)}
+#start h1{font:700 clamp(32px,6vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 10px;word-break:keep-all;text-wrap:balance}
+#start ul{margin:0 0 18px;padding-left:20px}
+#start li{margin:4px 0}
+#go{width:100%;min-height:52px;font-size:18px;background:var(--acc);color:#fff;border:0}
+#load{font-size:14px;opacity:.7;margin:10px 0 0}
+@media(max-width:600px){.g{min-width:0;padding:5px 9px}.g b{font-size:19px}.tr{top:calc(max(12px,env(safe-area-inset-top)) + 62px)}.tr button{padding:0 10px;font-size:14px}body.touch #hint{top:134px}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="hud" aria-live="off">
+  <div class="g"><small>속도</small><b id="hSpd">0<i>km/h</i></b></div>
+  <div class="g"><small>고도</small><b id="hAlt">0<i>m</i></b></div>
+  <div class="g"><small>방위</small><b id="hHdg">000<i>°</i></b></div>
+</div>
+<div class="tr">
+  <button id="bInv" aria-pressed="false" title="위아래 조작 반전">상하 반전</button>
+  <button id="bPause" aria-pressed="false">일시정지</button>
+</div>
+<button id="boost" aria-label="가속">가속</button>
+<div id="joy"><i></i></div>
+<div id="hint">방향키·WASD로 조종 · Space 가속 · 손을 떼면 수평 비행</div>
+<div id="msg"></div>
+<div id="start">
+  <div class="card">
+    <h1>바다 위 경비행기 비행</h1>
+    <ul>
+      <li><b>모바일</b>: 화면 아무 곳이나 끌어서 조종, 오른쪽 아래 버튼으로 가속</li>
+      <li><b>PC</b>: 방향키 또는 WASD, Space 가속 (마우스 끌기도 가능)</li>
+      <li>위로 끌면 상승, 손을 떼면 기체가 스스로 수평을 잡습니다</li>
+      <li>바다나 섬에 부딪히면 다시 하늘에서 시작합니다</li>
+    </ul>
+    <button id="go">비행 시작</button>
+    <p id="load">3D 엔진 불러오는 중…</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (isTouch) document.body.classList.add('touch'), $('hint').textContent = '화면을 끌어서 조종 · 손을 떼면 수평 비행';
+$('load').textContent = '';
+
+/* ---------- 렌더러 / 장면 ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const HORIZON = new THREE.Color(0xcfe4f2), ZENITH = new THREE.Color(0x3f8fd2);
+const FOG_NEAR = 400, FOG_FAR = 2900;
+scene.fog = new THREE.Fog(HORIZON, FOG_NEAR, FOG_FAR);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 6000);
+const SUN = new THREE.Vector3(0.35, 0.42, -0.84).normalize();
+
+scene.add(new THREE.HemisphereLight(0xe3f1ff, 0x2f6f86, 0.75));
+const sunL = new THREE.DirectionalLight(0xfff4e0, 1.15); sunL.position.copy(SUN).multiplyScalar(100); scene.add(sunL);
+
+/* ---------- 하늘 돔 ---------- */
+const sky = new THREE.Mesh(new THREE.IcosahedronGeometry(4500, 2), new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false, fog:false,
+  uniforms:{uH:{value:HORIZON}, uZ:{value:ZENITH}, uSun:{value:SUN}},
+  vertexShader:`varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`uniform vec3 uH,uZ,uSun; varying vec3 vD;
+    void main(){ vec3 d=normalize(vD); float y=max(d.y,0.);
+      vec3 c=mix(uH,uZ,pow(y,0.55));
+      float s=max(dot(d,uSun),0.); c+=vec3(1.,.93,.8)*(pow(s,600.)*2.+pow(s,12.)*.25);
+      gl_FragColor=vec4(c,1.); }`
+}));
+sky.renderOrder = -2; scene.add(sky);
+
+/* ---------- 바다: 사각형 하나 + 셰이더 물결 ---------- */
+const waterU = {uTime:{value:0}, uCam:{value:new THREE.Vector3()}, uOff:{value:new THREE.Vector2()}, uSun:{value:SUN},
+  uFog:{value:HORIZON}, uNear:{value:FOG_NEAR}, uFar:{value:FOG_FAR}, uSky:{value:new THREE.Color(0x8ec3e6)}};
+const water = new THREE.Mesh(new THREE.PlaneGeometry(12000,12000).rotateX(-Math.PI/2), new THREE.ShaderMaterial({
+  uniforms:waterU, fog:false,
+  vertexShader:`varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`uniform float uTime,uNear,uFar; uniform vec3 uCam,uSun,uFog,uSky; uniform vec2 uOff; varying vec3 vW;
+    vec2 wave(vec2 p, vec2 d, float f, float a, float s){ float k=dot(d,p)*f+uTime*s; return d*f*a*cos(k); }
+    void main(){
+      vec2 p=vW.xz+uOff; float dist=length(vW-uCam);
+      float fade=1./(1.+dist*.004);
+      vec2 g=wave(p,vec2(.8,.6),.035,1.2,1.1)+wave(p,vec2(-.5,.86),.05,.8,1.4)+wave(p,vec2(.2,-.98),.11,.35,2.1)
+            +(wave(p,vec2(-.9,-.3),.23,.18,2.9)+wave(p,vec2(.6,-.8),.41,.09,3.7))*fade;
+      vec3 n=normalize(vec3(-g.x,1.,-g.y));
+      vec3 v=normalize(uCam-vW);
+      float fr=pow(1.-max(dot(n,v),0.),5.);
+      vec3 deep=vec3(.02,.20,.33), mid=vec3(.05,.42,.55);
+      vec3 c=mix(deep,mid,clamp(n.y*0.5+dot(n.xz,uSun.xz)*1.5+.2,0.,1.));
+      c=mix(c,uSky,clamp(fr*1.2+.08,0.,1.));
+      float sp=pow(max(dot(reflect(-uSun,n),v),0.),180.); c+=vec3(1.,.95,.85)*sp*1.6;
+      c=mix(c,uFog,smoothstep(uNear,uFar,dist));
+      gl_FragColor=vec4(c,1.);
+    }`
+}));
+water.renderOrder = -1; scene.add(water);
+
+/* ---------- 섬: 셀마다 시드로 생성, 가까운 곳만 유지 ---------- */
+const CELL = 700, RANGE = 4;
+const world = {ox:0, oz:0};                       // 떠다니는 원점: 누적 이동량
+function rng(a,b){ let s=(a*73856093 ^ b*19349663 ^ 0x5bd1e995)>>>0; return ()=>{ s=(s+0x6D2B79F5)>>>0; let t=s; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+const islandMat = new THREE.MeshLambertMaterial({vertexColors:true, flatShading:true});
+const treeGeo = new THREE.ConeGeometry(1,1,5,1,true).translate(0,0.5,0);
+const treeMat = new THREE.MeshLambertMaterial({color:0x2f6d3a, flatShading:true});
+const shoreVS = `varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+const shoreFS = `uniform float uR,uT; uniform vec4 uA,uP; varying vec2 vP;
+  void main(){ float ph=atan(vP.x,-vP.y); float f=1.+uA.x*sin(3.*ph+uP.x)+uA.y*sin(5.*ph+uP.y)+uA.z*sin(2.*ph+uP.z);
+    float d=length(vP)/(uR*f);
+    float a=smoothstep(1.75,1.0,d)*.75;
+    float foam=smoothstep(.07,0.,abs(d-1.05-.02*sin(uT*1.5)))*.9;
+    vec3 c=mix(vec3(.12,.62,.66),vec3(.55,.88,.82),smoothstep(1.6,1.,d));
+    c=mix(c,vec3(1.),foam);
+    gl_FragColor=vec4(c,max(a,foam)); }`;
+const islands = new Map();
+const SAND=new THREE.Color(0xd8c38e), GRASS=new THREE.Color(0x5a9c46), GRASS2=new THREE.Color(0x3f7f3b), ROCK=new THREE.Color(0x8b8578);
+
+function makeIsland(ix,iz){
+  const r=rng(ix,iz);
+  if (!(ix===0&&iz===-1) && r()>0.32) return null;   // 처음 앞쪽에는 반드시 섬 하나
+  const R=90+r()*220, H=18+r()*Math.min(R*0.45,110);
+  const A=[0.06+r()*0.1,0.03+r()*0.07,0.05+r()*0.1], P=[r()*6.3,r()*6.3,r()*6.3];
+  const prof=[[R*1.12,-10],[R*1.02,0.6],[R*0.9,2.6],[R*(0.62+r()*0.12),H*(0.3+r()*0.15)],[R*(0.32+r()*0.1),H*(0.75+r()*0.1)],[R*0.1,H],[0,H*1.01]];
+  const f=ph=>1+A[0]*Math.sin(3*ph+P[0])+A[1]*Math.sin(5*ph+P[1])+A[2]*Math.sin(2*ph+P[2]);
+  let geo=new THREE.LatheGeometry(prof.map(([x,y])=>new THREE.Vector2(x,y)),20).toNonIndexed();
+  const pos=geo.attributes.position, col=new Float32Array(pos.count*3);
+  for (let i=0;i<pos.count;i++){ const x=pos.getX(i), z=pos.getZ(i), k=f(Math.atan2(x,z)); pos.setX(i,x*k); pos.setZ(i,z*k); }
+  for (let i=0;i<pos.count;i+=3){
+    const y=(pos.getY(i)+pos.getY(i+1)+pos.getY(i+2))/3;
+    const c = y<3.2 ? SAND : y>H*0.82 && H>60 ? ROCK : (i/3)%3===0 ? GRASS2 : GRASS;
+    for (let j=0;j<3;j++) c.toArray(col,(i+j)*3);
+  }
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.computeVertexNormals();
+  const g=new THREE.Group();
+  g.add(new THREE.Mesh(geo,islandMat));
+  const shore=new THREE.Mesh(new THREE.CircleGeometry(R*1.9,28), new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+    uniforms:{uR:{value:R},uT:waterU.uTime,uA:{value:new THREE.Vector4(...A,0)},uP:{value:new THREE.Vector4(...P,0)}},vertexShader:shoreVS,fragmentShader:shoreFS}));
+  shore.rotation.x=-Math.PI/2; shore.position.y=0.25; g.add(shore);
+  const isl={R,H,f,prof,g};
+  const n=6+Math.floor(r()*14), trees=new THREE.InstancedMesh(treeGeo,treeMat,n), m=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3();
+  for (let i=0;i<n;i++){
+    const ph=r()*6.283, d=R*(0.3+r()*0.55)*f(ph), x=Math.sin(ph)*d, z=Math.cos(ph)*d, h=heightAt(isl,x,z), sz=4+r()*5;
+    m.compose(new THREE.Vector3(x,h-1,z),q,s.set(sz*0.45,sz*2,sz*0.45)); trees.setMatrixAt(i,m);
+  }
+  trees.frustumCulled=false; g.add(trees);
+  const wx=ix*CELL+(r()-0.5)*CELL*0.55, wz=iz*CELL+(r()-0.5)*CELL*0.55;
+  isl.wx=wx; isl.wz=wz; g.position.set(wx-world.ox,0,wz-world.oz);
+  scene.add(g); return isl;
+}
+function heightAt(isl,x,z){                        // 섬 중심 기준 좌표의 지면 높이 (충돌용)
+  const d=Math.hypot(x,z)/isl.f(Math.atan2(x,z)), p=isl.prof;
+  if (d>=p[0][0]) return -99;
+  for (let i=1;i<p.length;i++) if (d>=p[i][0]){ const [r0,y0]=p[i-1],[r1,y1]=p[i]; return y1+(y0-y1)*(d-r1)/(r0-r1); }
+  return p.at(-1)[1];
+}
+function updateIslands(px,pz){
+  const cx=Math.round((px+world.ox)/CELL), cz=Math.round((pz+world.oz)/CELL), keep=new Set();
+  for (let i=-RANGE;i<=RANGE;i++) for (let j=-RANGE;j<=RANGE;j++){
+    const k=(cx+i)+','+(cz+j); keep.add(k);
+    if (!islands.has(k)) islands.set(k, makeIsland(cx+i,cz+j));
+  }
+  for (const [k,isl] of islands) if (!keep.has(k)){
+    if (isl){ scene.remove(isl.g); isl.g.traverse(o=>{ if(o.geometry && o.geometry!==treeGeo) o.geometry.dispose(); if(o.material && o.material.isShaderMaterial) o.material.dispose(); }); }
+    islands.delete(k);
+  }
+}
+
+/* ---------- 구름: 폴리곤 없이 점 입자 + 노이즈 셰이더로 연기처럼 ---------- */
+const SPAN = 3600, cloudPts=[], cloudSize=[], cloudSeed=[];
+{
+  const r=rng(7,11);
+  for (let c=0;c<70;c++){
+    const cx=(r()-0.5)*SPAN, cz=(r()-0.5)*SPAN, cy=170+r()*260, sx=90+r()*170, sz=60+r()*120, n=18+Math.floor(r()*18);
+    for (let i=0;i<n;i++){
+      const a=r()*6.283, d=Math.sqrt(r());
+      const x=Math.cos(a)*d*sx, z=Math.sin(a)*d*sz, y=(r()*0.9)*(1-d*0.6)*38;
+      cloudPts.push(cx+x,cy+y,cz+z); cloudSize.push((70+r()*90)*(1.15-d*0.5)); cloudSeed.push(r());
+    }
+  }
+}
+const cloudGeo = new THREE.BufferGeometry();
+cloudGeo.setAttribute('position', new THREE.Float32BufferAttribute(cloudPts,3));
+cloudGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(cloudSize,1));
+cloudGeo.setAttribute('aSeed', new THREE.Float32BufferAttribute(cloudSeed,1));
+const cloudU = {uCam:{value:new THREE.Vector3()}, uOff:{value:new THREE.Vector2()}, uTime:{value:0}, uScale:{value:500}, uSpan:{value:SPAN},
+  uSun:{value:SUN}, uNear:{value:FOG_NEAR}, uFar:{value:FOG_FAR}};
+const clouds = new THREE.Points(cloudGeo, new THREE.ShaderMaterial({
+  uniforms:cloudU, transparent:true, depthWrite:false, fog:false,
+  vertexShader:`attribute float aSize,aSeed; uniform vec3 uCam; uniform vec2 uOff; uniform float uTime,uScale,uSpan,uNear,uFar;
+    varying float vA,vSeed,vLit;
+    void main(){
+      vec3 p=position; p.xz-=uOff; p.x+=uTime*4.;
+      p.xz=mod(p.xz-uCam.xz+uSpan*.5,uSpan)-uSpan*.5+uCam.xz;
+      vec4 mv=viewMatrix*vec4(p,1.); float d=length(mv.xyz);
+      vA=smoothstep(40.,220.,d)*(1.-smoothstep(uNear*1.6,uFar*1.15,d));
+      vSeed=aSeed; vLit=clamp((position.y-170.)/260.,0.,1.);
+      gl_PointSize = mv.z<0. && vA>0. ? aSize*uScale/d : 0.;
+      gl_Position=projectionMatrix*mv;
+    }`,
+  fragmentShader:`uniform float uTime; varying float vA,vSeed,vLit;
+    float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+      return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+    float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*n(p); p=p*2.03+7.1; a*=.5; } return s; }
+    void main(){
+      vec2 c=gl_PointCoord-.5; float r=length(c)*2.;
+      if(r>1.) discard;
+      float nz=fbm(c*3.+vSeed*31.+vec2(uTime*.03,0.));
+      float a=smoothstep(1.,.15,r+(nz-.5)*.9)*.42*vA;
+      if(a<.01) discard;
+      float lit=mix(.80,1.,clamp(1.-gl_PointCoord.y*.9+nz*.3,0.,1.))*mix(.92,1.,vLit);
+      gl_FragColor=vec4(vec3(lit,lit*1.01,lit*1.04),a);
+    }`
+}));
+clouds.frustumCulled=false; clouds.renderOrder=5; scene.add(clouds);
+
+/* ---------- 경비행기 모델 (뷰어와 같은 저폴리 모델) ---------- */
+/* ---------- 재질 ---------- */
+const M = {
+  body:  new THREE.MeshStandardMaterial({color:0xf6f7f9, roughness:0.35, metalness:0.1}),
+  acc:   new THREE.MeshStandardMaterial({color:0xf26b1d, roughness:0.4, metalness:0.1}),
+  glass: new THREE.MeshStandardMaterial({color:0x1d2c3c, roughness:0.08, metalness:0.6}),
+  dark:  new THREE.MeshStandardMaterial({color:0x2a2d33, roughness:0.6}),
+  metal: new THREE.MeshStandardMaterial({color:0xb8bec6, roughness:0.3, metalness:0.8}),
+  tire:  new THREE.MeshStandardMaterial({color:0x1b1b1d, roughness:0.9}),
+};
+const all = Object.values(M);
+
+/* ---------- 동체: 회전체 + 꼬리 들림 변형 ---------- */
+const prof = new THREE.SplineCurve([
+  [0,0.1],[0.6,0.17],[2,0.34],[3.5,0.52],[4.4,0.61],[5.6,0.63],[6.4,0.57],[6.95,0.47],[7.3,0.28]
+].map(([y,r]) => new THREE.Vector2(y,r))).getPoints(80);
+const fuseProf = prof.filter((_,i)=>i%3===0);          // 저폴리 동체용 단면 (형태 기준인 prof는 그대로 유지)
+if (fuseProf.at(-1)!==prof.at(-1)) fuseProf.push(prof.at(-1));
+function smooth(g, crease=0.5){  // 같은 위치 꼭짓점의 법선을 평균 → 적은 면으로도 곡면처럼 보이게 (모서리는 유지)
+  g.computeVertexNormals();
+  const p=g.attributes.position, n=g.attributes.normal, o=Float32Array.from(n.array), map=new Map();
+  for (let i=0;i<p.count;i++){ const k=`${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; (map.get(k)||map.set(k,[]).get(k)).push(i); }
+  for (const ids of map.values()) for (const i of ids){
+    let x=0,y=0,z=0;
+    for (const j of ids){ const d=o[i*3]*o[j*3]+o[i*3+1]*o[j*3+1]+o[i*3+2]*o[j*3+2]; if (d>crease){ x+=o[j*3]; y+=o[j*3+1]; z+=o[j*3+2]; } }
+    const l=Math.hypot(x,y,z)||1; n.setXYZ(i,x/l,y/l,z/l);
+  }
+  n.needsUpdate=true; return g;
+}
+const rAt = y => { for (let i=1;i<prof.length;i++){ const a=prof[i-1], b=prof[i]; if (y<=b.x) return a.y+(b.y-a.y)*(y-a.x)/(b.x-a.x); } return prof.at(-1).y; };
+const L = 7.3, HALF = L/2;
+function shape(geo){            // 세로축 회전체를 기수 +x 방향으로 눕히고 꼬리를 위로 들어 올림
+  geo.rotateZ(-Math.PI/2); geo.translate(-HALF,0,0);
+  const p = geo.attributes.position;
+  for (let i=0;i<p.count;i++){ const x=p.getX(i); if (x<1) p.setY(i, p.getY(i) + 0.3*Math.pow((1-x)/(1+HALF),1.4)); }
+  return smooth(geo);
+}
+function lathe(y0,y1,phi0,phiLen,mat,off=0.008,ys=5,ps=6){   // 동체 표면에 붙는 띠 (창문, 줄무늬)
+  const pts=[]; for(let i=0;i<=ys;i++){ const y=y0+(y1-y0)*i/ys; pts.push(new THREE.Vector2(rAt(y)+off,y)); }
+  return new THREE.Mesh(shape(new THREE.LatheGeometry(pts,ps,phi0,phiLen)), mat);
+}
+const plane = new THREE.Group(); scene.add(plane);
+const fusePts = [new THREE.Vector2(0,0), ...fuseProf.map(v=>new THREE.Vector2(v.y,v.x)), new THREE.Vector2(0,L)];
+plane.add(new THREE.Mesh(shape(new THREE.LatheGeometry(fusePts,32)), M.body));
+const TAU = Math.PI*2;
+plane.add(lathe(5.55,6.35,1.5*Math.PI-0.8,1.6,M.glass,0.008,5,10));      // 앞유리
+for (const s of [1,-1]){
+  const c = s>0 ? TAU-0.62 : Math.PI+0.62;
+  plane.add(lathe(4.25,5.5,c-0.42,0.84,M.glass));                // 옆 창문
+  plane.add(lathe(3.5,4.1,c-0.3,0.6,M.glass));                   // 뒷 창문
+  const sc = s>0 ? 0.28 : Math.PI-0.28;
+  plane.add(lathe(0.6,6.9,sc-0.09,0.18,M.acc,0.01,14,1));             // 옆 줄무늬
+}
+plane.add(lathe(6.55,7.3,0,TAU,M.acc,0.01,6,32));                    // 카울링 띠
+
+/* ---------- 날개 (NACA 2412 단면 압출) ---------- */
+function airfoil(c, t=0.12, m=0.02, p=0.4){
+  const up=[], lo=[];
+  for (let i=0;i<=10;i++){
+    const x=(1-Math.cos(Math.PI*i/10))/2;
+    const yt=5*t*(0.2969*Math.sqrt(x)-0.126*x-0.3516*x*x+0.2843*x**3-0.1015*x**4);
+    const yc= x<p ? m/(p*p)*(2*p*x-x*x) : m/((1-p)**2)*((1-2*p)+2*p*x-x*x);
+    up.push(new THREE.Vector2(-x*c,(yc+yt)*c)); lo.push(new THREE.Vector2(-x*c,(yc-yt)*c));
+  }
+  const s=new THREE.Shape(); const pts=[...up.reverse(), ...lo.slice(1)];
+  s.moveTo(pts[0].x,pts[0].y); pts.slice(1).forEach(v=>s.lineTo(v.x,v.y)); return s;
+}
+function surface(c, span, t, mat, sign){
+  const g=new THREE.ExtrudeGeometry(airfoil(c,t),{depth:span,bevelEnabled:false});
+  if (sign<0) g.translate(0,0,-span);
+  smooth(g); return new THREE.Mesh(g,mat);
+}
+const DIH = 0.03;
+for (const s of [1,-1]){
+  const w = new THREE.Group(); w.position.set(1.9,0.64,0); w.rotation.x = -s*DIH; plane.add(w);
+  w.add(surface(1.5,5.2,0.12,M.body,s));
+  const tip = surface(1.52,0.25,0.125,M.acc,s); tip.position.set(0.01,-0.005,s*4.98); w.add(tip);
+  const ail = new THREE.Mesh(new THREE.BoxGeometry(0.01,0.01,2.0),M.dark); ail.position.set(-1.18,0.07,s*3.6); w.add(ail); // 보조익 경계선
+}
+
+/* ---------- 꼬리날개 ---------- */
+const stab=[], tailY=0.32;
+for (const s of [1,-1]){
+  const st = surface(0.55,1.7,0.09,M.body,s); st.position.set(-2.9,tailY,0); plane.add(st);
+  const pv = new THREE.Group(); pv.position.set(-3.45,tailY+0.02,0); plane.add(pv); stab.push(pv);
+  const el = new THREE.Mesh(new THREE.BoxGeometry(0.35,0.035,1.6),M.body); el.position.set(-0.175,0,s*0.85); pv.add(el);
+}
+const finS = new THREE.Shape();
+finS.moveTo(-2.4,0.25); finS.lineTo(-3.25,1.7); finS.lineTo(-3.5,1.72); finS.lineTo(-3.5,0.3); finS.closePath();
+const finG = new THREE.ExtrudeGeometry(finS,{depth:0.07,bevelEnabled:false}); finG.translate(0,0,-0.035);
+plane.add(new THREE.Mesh(finG,M.body));
+const rudder = new THREE.Group(); rudder.position.set(-3.5,0,0); plane.add(rudder);
+const rudS = new THREE.Shape(); rudS.moveTo(0,0.38); rudS.lineTo(0,1.72); rudS.lineTo(-0.28,1.66); rudS.lineTo(-0.38,0.4); rudS.closePath();
+const rudG = new THREE.ExtrudeGeometry(rudS,{depth:0.05,bevelEnabled:false}); rudG.translate(0,0,-0.025);
+rudder.add(new THREE.Mesh(rudG,M.acc));
+
+/* ---------- 지주, 착륙장치 ---------- */
+const UP = new THREE.Vector3(0,1,0);
+function rod(a,b,r,mat){
+  const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),5,1,true),mat);
+  m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP,d.normalize()); plane.add(m); return m;
+}
+function wheel(x,y,z,r){
+  const g=new THREE.Group(); g.position.set(x,y,z); plane.add(g);
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.13,12),M.tire); t.rotation.x=Math.PI/2; g.add(t);
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(r*0.45,r*0.45,0.14,8),M.metal); h.rotation.x=Math.PI/2; g.add(h);
+  const f=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),M.body); f.scale.set(r*2.1,r*1.15,0.11); f.position.y=r*0.25; g.add(f);
+}
+for (const s of [1,-1]){
+  rod([1.0,-0.35,s*0.5],[1.05,0.66,s*2.7],0.035,M.metal);       // 날개 지주
+  rod([0.6,-0.5,s*0.35],[0.55,-1.13,s*1.1],0.04,M.metal);       // 주 착륙장치
+  wheel(0.55,-1.13,s*1.15,0.22);
+}
+rod([3.0,-0.4,0],[3.1,-1.15,0],0.04,M.metal);                   // 앞 착륙장치
+wheel(3.1,-1.15,0,0.2);
+{ const an=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.4,0.02),M.dark); an.position.set(-1.2,-0.36,0); plane.add(an); } // 안테나
+
+/* ---------- 프로펠러 ---------- */
+const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.27,0.5,16,1,true),M.acc);
+spinner.rotation.z=-Math.PI/2; spinner.position.x=HALF+0.25; plane.add(spinner);
+const prop = new THREE.Group(); prop.position.x=HALF+0.12; plane.add(prop);
+for (const a of [0,Math.PI]){
+  const b=new THREE.Group(); b.rotation.x=a; prop.add(b);
+  const bl=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.82,0.13),M.dark); bl.position.y=0.5; bl.rotation.y=0.35; b.add(bl);
+  const tip=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.08,0.132),M.acc); tip.position.y=0.87; tip.rotation.y=0.35; b.add(tip);
+}
+const discM = new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+const disc = new THREE.Mesh(new THREE.CircleGeometry(0.92,20),discM); disc.rotation.y=Math.PI/2; prop.add(disc);
+
+plane.rotation.y = Math.PI/2;                     // 기수 +x → -z (진행 방향)
+const craft = new THREE.Group(); craft.add(plane); scene.add(craft);
+craft.rotation.order = 'YXZ';
+
+/* ---------- 비행 상태 ---------- */
+const S = {pos:new THREE.Vector3(0,140,600), yaw:0, pitch:0, roll:0, speed:55, boost:false, dead:0, paused:false, started:false};
+const inp = {x:0, y:0, kx:0, ky:0};
+let invert=false; try{ invert = localStorage.getItem('fly-invert')==='1'; }catch(e){}
+$('bInv').setAttribute('aria-pressed',String(invert));
+
+/* 키보드 */
+const keys=new Set();
+addEventListener('keydown',e=>{ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault(); keys.add(e.key.toLowerCase()); if(e.key==='p'||e.key==='P') togglePause(); });
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+
+/* 터치·마우스 조이스틱: 누른 곳이 중심 */
+const joy=$('joy'), knob=joy.firstElementChild; let jp=null;
+stage.addEventListener('pointerdown',e=>{ if(jp) return; jp={id:e.pointerId,x:e.clientX,y:e.clientY}; stage.setPointerCapture(e.pointerId);
+  joy.style.display='block'; joy.style.left=e.clientX+'px'; joy.style.top=e.clientY+'px'; knob.style.transform=''; });
+stage.addEventListener('pointermove',e=>{ if(!jp||e.pointerId!==jp.id) return;
+  let dx=(e.clientX-jp.x)/56, dy=(e.clientY-jp.y)/56; const l=Math.hypot(dx,dy); if(l>1){ dx/=l; dy/=l; }
+  inp.x=dx; inp.y=-dy; knob.style.transform=`translate(${dx*36}px,${dy*36}px)`; });
+const jEnd=e=>{ if(!jp||e.pointerId!==jp.id) return; jp=null; inp.x=inp.y=0; joy.style.display='none'; };
+stage.addEventListener('pointerup',jEnd); stage.addEventListener('pointercancel',jEnd);
+
+const bb=$('boost');
+bb.addEventListener('pointerdown',e=>{ e.preventDefault(); bb.setPointerCapture(e.pointerId); S.boost=true; bb.classList.add('on'); });
+const bEnd=()=>{ S.boost=false; bb.classList.remove('on'); };
+bb.addEventListener('pointerup',bEnd); bb.addEventListener('pointercancel',bEnd);
+bb.addEventListener('contextmenu',e=>e.preventDefault());
+
+$('bInv').onclick=()=>{ invert=!invert; $('bInv').setAttribute('aria-pressed',String(invert)); try{ localStorage.setItem('fly-invert',invert?'1':'0'); }catch(e){} };
+function togglePause(){ if(!S.started) return; S.paused=!S.paused; $('bPause').setAttribute('aria-pressed',String(S.paused)); $('bPause').textContent=S.paused?'계속':'일시정지'; say(S.paused?'일시정지':'',!S.paused); }
+$('bPause').onclick=togglePause;
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && S.started && !S.paused) togglePause(); });
+$('go').onclick=()=>{ $('start').remove(); S.started=true; setTimeout(()=>$('hint').style.opacity=0,7000); };
+
+const msg=$('msg'); let msgT=0;
+function say(t,fade=true){ msg.textContent=t; msg.style.opacity=t?1:0; clearTimeout(msgT); if(t&&fade) msgT=setTimeout(()=>msg.style.opacity=0,1600); }
+
+function respawn(){
+  S.pos.y=170; S.pitch=0; S.roll=0; S.speed=55; S.dead=0;
+  camPos.copy(S.pos).add(new THREE.Vector3(Math.sin(S.yaw),0.25,Math.cos(S.yaw)).multiplyScalar(16));
+}
+function crash(t){ if(S.dead) return; S.dead=1.6; say(t,false); setTimeout(()=>{ respawn(); say('다시 출발!'); },1600); }
+
+/* ---------- 카메라 / 크기 ---------- */
+const camPos = new THREE.Vector3(0,150,620), look = new THREE.Vector3();
+function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
+  camera.fov = w<h ? 72 : 60; camera.updateProjectionMatrix();
+  cloudU.uScale.value = h*renderer.getPixelRatio()/(2*Math.tan(camera.fov*Math.PI/360)); }
+const ro=new ResizeObserver(resize); ro.observe(stage); resize();
+
+/* ---------- 루프 ---------- */
+const clock=new THREE.Clock(); let t=0, islandT=0;
+const D2R=Math.PI/180, fwd=new THREE.Vector3(), off=new THREE.Vector3(), damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
+updateIslands(S.pos.x,S.pos.z);
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),0.05);
+  if (!S.paused) t+=dt;
+  const run = S.started && !S.paused && !S.dead;
+
+  /* 입력: 키보드는 부드럽게 램프, 터치는 즉시 */
+  const kx=(keys.has('arrowright')||keys.has('d'))-(keys.has('arrowleft')||keys.has('a'));
+  const ky=(keys.has('arrowup')||keys.has('w'))-(keys.has('arrowdown')||keys.has('s'));
+  inp.kx=damp(inp.kx,kx,6,dt); inp.ky=damp(inp.ky,ky,6,dt);
+  const boost = S.boost || keys.has(' ') || keys.has('shift');
+  let ix = jp ? inp.x : inp.kx, iy = (jp ? inp.y : inp.ky) * (invert?-1:1);
+  if (!S.started) { ix=Math.sin(t*0.3)*0.35; iy=0; }        // 시작 화면에서는 자동으로 완만하게 선회
+
+  if (run || !S.started){
+    /* 아케이드 비행: 입력이 목표 자세, 손을 떼면 목표가 0 → 수평 복귀 */
+    let tp = iy*32*D2R;
+    if (S.pos.y>700) tp=Math.min(tp,-8*D2R);               // 상한 고도
+    if (S.pos.y<25 && !iy) tp=Math.max(tp,6*D2R*(25-S.pos.y)/25); // 손을 떼고 수면에 가까우면 살짝 들어 줌
+    S.roll  = damp(S.roll, ix*62*D2R, ix?2.6:2.0, dt);
+    S.pitch = damp(S.pitch, tp, iy?2.2:1.6, dt);
+    S.yaw  -= Math.sin(S.roll)*0.85*dt;
+    const ts = (boost?92:56) - Math.sin(S.pitch)*18;
+    S.speed = damp(S.speed, ts, boost?1.2:0.8, dt);
+    fwd.set(-Math.sin(S.yaw)*Math.cos(S.pitch), Math.sin(S.pitch), -Math.cos(S.yaw)*Math.cos(S.pitch));
+    S.pos.addScaledVector(fwd, S.speed*dt);
+  } else if (S.dead){
+    S.pos.y = Math.max(S.pos.y-20*dt, -3);
+  }
+  craft.position.copy(S.pos);
+  craft.rotation.set(S.pitch, S.yaw, -S.roll);
+  prop.rotation.x += (S.dead?4:S.speed*1.5)*dt; discM.opacity = S.dead?0:0.2;
+  rudder.rotation.y = -ix*0.35; stab.forEach(p=>p.rotation.z = iy*0.3);
+
+  /* 충돌: 바다, 섬 */
+  if (run){
+    if (S.pos.y<1.6) crash('풍덩! 바다에 빠졌어요');
+    for (const isl of islands.values()) if (isl){
+      const dx=S.pos.x-isl.g.position.x, dz=S.pos.z-isl.g.position.z;
+      if (Math.abs(dx)<isl.R*1.5 && Math.abs(dz)<isl.R*1.5 && S.pos.y-1.4 < heightAt(isl,dx,dz)) { crash('섬에 부딪혔어요'); break; }
+    }
+  }
+
+  /* 떠다니는 원점: 멀리 가면 세계를 통째로 되돌려 정밀도 유지 */
+  if (Math.abs(S.pos.x)>2100 || Math.abs(S.pos.z)>2100){
+    const sx=Math.round(S.pos.x/CELL)*CELL, sz=Math.round(S.pos.z/CELL)*CELL;
+    S.pos.x-=sx; S.pos.z-=sz; camPos.x-=sx; camPos.z-=sz; world.ox+=sx; world.oz+=sz;
+    for (const isl of islands.values()) if (isl) isl.g.position.set(isl.wx-world.ox,0,isl.wz-world.oz);
+    waterU.uOff.value.set(world.ox,world.oz); cloudU.uOff.value.set(world.ox,world.oz);
+    craft.position.copy(S.pos);
+  }
+  islandT-=dt; if (islandT<=0){ updateIslands(S.pos.x,S.pos.z); islandT=0.5; }
+
+  /* 3인칭 추적 카메라: 기수 방향 뒤쪽 위, 부드럽게 따라감 */
+  off.set(Math.sin(S.yaw)*Math.cos(S.pitch*0.6), 0.22-Math.sin(S.pitch)*0.5, Math.cos(S.yaw)*Math.cos(S.pitch*0.6)).normalize().multiplyScalar(14+S.speed*0.04);
+  const want = S.pos.clone().add(off); want.y=Math.max(want.y, 2.5);
+  camPos.x=damp(camPos.x,want.x,5,dt); camPos.y=damp(camPos.y,want.y,4,dt); camPos.z=damp(camPos.z,want.z,5,dt);
+  camera.position.copy(camPos);
+  look.set(-Math.sin(S.yaw),Math.sin(S.pitch)*0.6,-Math.cos(S.yaw)).multiplyScalar(14).add(S.pos); look.y+=2;
+  camera.lookAt(look); camera.rotateZ(-S.roll*0.28);
+  camera.fov = damp(camera.fov, (camera.aspect<1?72:60)+(S.speed-56)*0.22, 3, dt); camera.updateProjectionMatrix();
+
+  sky.position.copy(camera.position);
+  water.position.set(camera.position.x,0,camera.position.z);
+  waterU.uTime.value=t; waterU.uCam.value.copy(camera.position);
+  cloudU.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
+  cloudU.uTime.value=t; cloudU.uCam.value.copy(camera.position);
+
+  $('hSpd').firstChild.nodeValue=Math.round(S.speed*3.6);
+  $('hAlt').firstChild.nodeValue=Math.max(0,Math.round(S.pos.y));
+  $('hHdg').firstChild.nodeValue=String(Math.round(((-S.yaw/D2R)%360+360)%360)).padStart(3,'0');
+  renderer.render(scene,camera);
+});
+}
+</script>
+</body>
+</html>
