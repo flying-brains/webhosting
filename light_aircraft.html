@@ -129,37 +129,50 @@ const all = Object.values(M);
 const prof = new THREE.SplineCurve([
   [0,0.1],[0.6,0.17],[2,0.34],[3.5,0.52],[4.4,0.61],[5.6,0.63],[6.4,0.57],[6.95,0.47],[7.3,0.28]
 ].map(([y,r]) => new THREE.Vector2(y,r))).getPoints(80);
+const fuseProf = prof.filter((_,i)=>i%3===0);          // 저폴리 동체용 단면 (형태 기준인 prof는 그대로 유지)
+if (fuseProf.at(-1)!==prof.at(-1)) fuseProf.push(prof.at(-1));
+function smooth(g, crease=0.5){  // 같은 위치 꼭짓점의 법선을 평균 → 적은 면으로도 곡면처럼 보이게 (모서리는 유지)
+  g.computeVertexNormals();
+  const p=g.attributes.position, n=g.attributes.normal, o=Float32Array.from(n.array), map=new Map();
+  for (let i=0;i<p.count;i++){ const k=`${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; (map.get(k)||map.set(k,[]).get(k)).push(i); }
+  for (const ids of map.values()) for (const i of ids){
+    let x=0,y=0,z=0;
+    for (const j of ids){ const d=o[i*3]*o[j*3]+o[i*3+1]*o[j*3+1]+o[i*3+2]*o[j*3+2]; if (d>crease){ x+=o[j*3]; y+=o[j*3+1]; z+=o[j*3+2]; } }
+    const l=Math.hypot(x,y,z)||1; n.setXYZ(i,x/l,y/l,z/l);
+  }
+  n.needsUpdate=true; return g;
+}
 const rAt = y => { for (let i=1;i<prof.length;i++){ const a=prof[i-1], b=prof[i]; if (y<=b.x) return a.y+(b.y-a.y)*(y-a.x)/(b.x-a.x); } return prof.at(-1).y; };
 const L = 7.3, HALF = L/2;
 function shape(geo){            // 세로축 회전체를 기수 +x 방향으로 눕히고 꼬리를 위로 들어 올림
   geo.rotateZ(-Math.PI/2); geo.translate(-HALF,0,0);
   const p = geo.attributes.position;
   for (let i=0;i<p.count;i++){ const x=p.getX(i); if (x<1) p.setY(i, p.getY(i) + 0.3*Math.pow((1-x)/(1+HALF),1.4)); }
-  geo.computeVertexNormals(); return geo;
+  return smooth(geo);
 }
-function lathe(y0,y1,phi0,phiLen,mat,off=0.008){   // 동체 표면에 붙는 띠 (창문, 줄무늬)
-  const pts=[]; for(let i=0;i<=16;i++){ const y=y0+(y1-y0)*i/16; pts.push(new THREE.Vector2(rAt(y)+off,y)); }
-  return new THREE.Mesh(shape(new THREE.LatheGeometry(pts,24,phi0,phiLen)), mat);
+function lathe(y0,y1,phi0,phiLen,mat,off=0.008,ys=5,ps=6){   // 동체 표면에 붙는 띠 (창문, 줄무늬)
+  const pts=[]; for(let i=0;i<=ys;i++){ const y=y0+(y1-y0)*i/ys; pts.push(new THREE.Vector2(rAt(y)+off,y)); }
+  return new THREE.Mesh(shape(new THREE.LatheGeometry(pts,ps,phi0,phiLen)), mat);
 }
 const plane = new THREE.Group(); scene.add(plane);
-const fusePts = [new THREE.Vector2(0,0), ...prof.map(v=>new THREE.Vector2(v.y,v.x)), new THREE.Vector2(0,L)];
-plane.add(new THREE.Mesh(shape(new THREE.LatheGeometry(fusePts,48)), M.body));
+const fusePts = [new THREE.Vector2(0,0), ...fuseProf.map(v=>new THREE.Vector2(v.y,v.x)), new THREE.Vector2(0,L)];
+plane.add(new THREE.Mesh(shape(new THREE.LatheGeometry(fusePts,32)), M.body));
 const TAU = Math.PI*2;
-plane.add(lathe(5.55,6.35,1.5*Math.PI-0.8,1.6,M.glass));      // 앞유리
+plane.add(lathe(5.55,6.35,1.5*Math.PI-0.8,1.6,M.glass,0.008,5,10));      // 앞유리
 for (const s of [1,-1]){
   const c = s>0 ? TAU-0.62 : Math.PI+0.62;
   plane.add(lathe(4.25,5.5,c-0.42,0.84,M.glass));                // 옆 창문
   plane.add(lathe(3.5,4.1,c-0.3,0.6,M.glass));                   // 뒷 창문
   const sc = s>0 ? 0.28 : Math.PI-0.28;
-  plane.add(lathe(0.6,6.9,sc-0.09,0.18,M.acc,0.01));             // 옆 줄무늬
+  plane.add(lathe(0.6,6.9,sc-0.09,0.18,M.acc,0.01,14,1));             // 옆 줄무늬
 }
-plane.add(lathe(6.55,7.3,0,TAU,M.acc,0.006));                    // 카울링 띠
+plane.add(lathe(6.55,7.3,0,TAU,M.acc,0.01,6,32));                    // 카울링 띠
 
 /* ---------- 날개 (NACA 2412 단면 압출) ---------- */
 function airfoil(c, t=0.12, m=0.02, p=0.4){
   const up=[], lo=[];
-  for (let i=0;i<=20;i++){
-    const x=(1-Math.cos(Math.PI*i/20))/2;
+  for (let i=0;i<=10;i++){
+    const x=(1-Math.cos(Math.PI*i/10))/2;
     const yt=5*t*(0.2969*Math.sqrt(x)-0.126*x-0.3516*x*x+0.2843*x**3-0.1015*x**4);
     const yc= x<p ? m/(p*p)*(2*p*x-x*x) : m/((1-p)**2)*((1-2*p)+2*p*x-x*x);
     up.push(new THREE.Vector2(-x*c,(yc+yt)*c)); lo.push(new THREE.Vector2(-x*c,(yc-yt)*c));
@@ -170,7 +183,7 @@ function airfoil(c, t=0.12, m=0.02, p=0.4){
 function surface(c, span, t, mat, sign){
   const g=new THREE.ExtrudeGeometry(airfoil(c,t),{depth:span,bevelEnabled:false});
   if (sign<0) g.translate(0,0,-span);
-  g.computeVertexNormals(); return new THREE.Mesh(g,mat);
+  smooth(g); return new THREE.Mesh(g,mat);
 }
 const DIH = 0.03;
 for (const s of [1,-1]){
@@ -200,14 +213,14 @@ rudder.add(new THREE.Mesh(rudG,M.acc));
 const UP = new THREE.Vector3(0,1,0);
 function rod(a,b,r,mat){
   const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A);
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),mat);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),5,1,true),mat);
   m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP,d.normalize()); plane.add(m); return m;
 }
 function wheel(x,y,z,r){
   const g=new THREE.Group(); g.position.set(x,y,z); plane.add(g);
-  const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.13,24),M.tire); t.rotation.x=Math.PI/2; g.add(t);
-  const h=new THREE.Mesh(new THREE.CylinderGeometry(r*0.45,r*0.45,0.14,16),M.metal); h.rotation.x=Math.PI/2; g.add(h);
-  const f=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),M.body); f.scale.set(r*2.1,r*1.15,0.11); f.position.y=r*0.25; g.add(f);
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.13,12),M.tire); t.rotation.x=Math.PI/2; g.add(t);
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(r*0.45,r*0.45,0.14,8),M.metal); h.rotation.x=Math.PI/2; g.add(h);
+  const f=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),M.body); f.scale.set(r*2.1,r*1.15,0.11); f.position.y=r*0.25; g.add(f);
 }
 for (const s of [1,-1]){
   rod([1.0,-0.35,s*0.5],[1.05,0.66,s*2.7],0.035,M.metal);       // 날개 지주
@@ -219,7 +232,7 @@ wheel(3.1,-1.15,0,0.2);
 { const an=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.4,0.02),M.dark); an.position.set(-1.2,-0.36,0); plane.add(an); } // 안테나
 
 /* ---------- 프로펠러 ---------- */
-const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.27,0.5,32),M.acc);
+const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.27,0.5,16,1,true),M.acc);
 spinner.rotation.z=-Math.PI/2; spinner.position.x=HALF+0.25; plane.add(spinner);
 const prop = new THREE.Group(); prop.position.x=HALF+0.12; plane.add(prop);
 for (const a of [0,Math.PI]){
@@ -228,21 +241,21 @@ for (const a of [0,Math.PI]){
   const tip=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.08,0.132),M.acc); tip.position.y=0.87; tip.rotation.y=0.35; b.add(tip);
 }
 const discM = new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
-const disc = new THREE.Mesh(new THREE.CircleGeometry(0.92,48),discM); disc.rotation.y=Math.PI/2; prop.add(disc);
+const disc = new THREE.Mesh(new THREE.CircleGeometry(0.92,20),discM); disc.rotation.y=Math.PI/2; prop.add(disc);
 
 plane.traverse(o=>{ if(o.isMesh && o!==disc){ o.castShadow=true; o.receiveShadow=true; } });
 
 /* ---------- 계류장 바닥 ---------- */
 const GY = -1.35;
 const padM = new THREE.MeshStandardMaterial({color:0x6b737c,roughness:0.95,transparent:true});
-const pad = new THREE.Mesh(new THREE.CircleGeometry(9,64),padM); pad.rotation.x=-Math.PI/2; pad.position.y=GY; pad.receiveShadow=true; scene.add(pad);
+const pad = new THREE.Mesh(new THREE.CircleGeometry(9,48),padM); pad.rotation.x=-Math.PI/2; pad.position.y=GY; pad.receiveShadow=true; scene.add(pad);
 const lineM = new THREE.MeshBasicMaterial({color:0xf3c623,transparent:true});
 const ln = new THREE.Mesh(new THREE.PlaneGeometry(17,0.12),lineM); ln.rotation.x=-Math.PI/2; ln.position.y=GY+0.002; scene.add(ln);
-const ring = new THREE.Mesh(new THREE.RingGeometry(3.4,3.52,64),lineM); ring.rotation.x=-Math.PI/2; ring.position.set(0.8,GY+0.002,0); scene.add(ring);
+const ring = new THREE.Mesh(new THREE.RingGeometry(3.4,3.52,48),lineM); ring.rotation.x=-Math.PI/2; ring.position.set(0.8,GY+0.002,0); scene.add(ring);
 
 /* ---------- 구름 ---------- */
 const cloudM = new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.92});
-const clouds=[]; const ball=new THREE.SphereGeometry(1,16,12);
+const clouds=[]; const ball=new THREE.IcosahedronGeometry(1,1);
 for (let i=0;i<14;i++){
   const c=new THREE.Group();
   for (let j=0;j<5;j++){ const m=new THREE.Mesh(ball,cloudM); const s=1.2+Math.random()*1.6; m.scale.set(s,s*0.7,s); m.position.set((j-2)*1.6+Math.random(),Math.random()*0.8,Math.random()*1.5); c.add(m); }
