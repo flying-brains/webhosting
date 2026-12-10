@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>경비행기 바다 비행</title>
-<meta name="claude:search" content="Three.js로 만든 아케이드 비행 게임. 시작할 때 경비행기, A-10 공격기, C-130J 수송기, AH-64 아파치 헬리콥터 중 하나를 골라 섬이 흩어진 끝없는 바다 위를 3인칭 시점으로 난다. 키보드나 터치 조이스틱으로 조종하고 손을 떼면 수평으로 돌아온다. 연기처럼 부드러운 구름, 반짝이는 바다, 저폴리 섬.">
+<title>하늘 우체부</title>
+<meta name="claude:search" content="Three.js로 만든 아케이드 배달 비행 게임 하늘 우체부. 경비행기, A-10, C-130J 수송기, 아파치 헬기 중 하나를 골라 섬이 흩어진 끝없는 바다 위를 날며, 빛기둥이 선 섬의 과녁에 낙하산 화물을 떨어뜨려 정확도 점수를 얻는다. 터치 조이스틱과 키보드 지원, 손을 떼면 수평 비행. 연기 같은 구름과 저폴리 섬.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -31,11 +31,23 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #boost{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;font-size:16px;display:none}
 #boost.on{background:var(--acc);color:#fff}
 body.touch #boost{display:block}
+#drop{position:fixed;right:max(30px,calc(env(safe-area-inset-right) + 12px));bottom:calc(max(22px,env(safe-area-inset-bottom)) + 98px);width:62px;height:62px;border-radius:50%;font-size:15px;display:none}
+body.touch #drop{display:block}
+#drop:active{background:var(--acc);color:#fff}
+#job{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 64px);left:12px;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:7px 12px;display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:baseline;pointer-events:none;max-width:calc(100vw - 24px)}
+#job b{font-size:16px;white-space:nowrap}
+#job span{color:var(--acc);letter-spacing:2px;font-size:15px;justify-self:end}
+#job small{grid-column:1/-1;font-size:13px;opacity:.75;white-space:nowrap}
+#tgt{position:fixed;left:0;top:0;display:none;flex-direction:column;align-items:center;gap:2px;margin:-34px 0 0 -60px;width:120px;pointer-events:none}
+#tgt i{width:0;height:0;border:9px solid transparent;border-bottom:14px solid var(--acc);border-top:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));order:2}
+#tgt span{font-weight:700;font-size:14px;color:#fff;text-shadow:0 1px 6px rgba(0,30,50,.7);white-space:nowrap;order:1}
+#tgt.edge i{order:0}
+body.picking #job,body.picking #tgt,body.picking #drop{display:none!important}
 #joy{position:fixed;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);pointer-events:none;display:none}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.2)}
 #hint{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity 1s}
-body.touch #hint{bottom:auto;top:84px}
-#msg{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font:700 clamp(32px,6vw,52px)/1.05 "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 2px 16px rgba(0,40,70,.5);pointer-events:none;opacity:0;transition:opacity .4s;text-align:center}
+body.touch #hint{bottom:auto;top:146px}
+#msg{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);font:700 clamp(26px,5vw,46px)/1.1 "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 2px 16px rgba(0,40,70,.5);pointer-events:none;opacity:0;transition:opacity .4s;text-align:center;white-space:pre-line;width:min(92vw,720px);word-break:keep-all}
 #start{position:fixed;inset:0;display:grid;place-items:end center;background:linear-gradient(180deg,rgba(20,70,110,0) 30%,rgba(10,40,70,.5));padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 #start[hidden]{display:none}
 body.picking #hint,body.picking #boost,body.picking #bPause{display:none}
@@ -52,7 +64,7 @@ body.picking #hint,body.picking #boost,body.picking #bPause{display:none}
 #start li{margin:3px 0}
 #go{width:100%;min-height:52px;font-size:18px;background:var(--acc);color:#fff;border:0}
 #load{font-size:14px;opacity:.7;margin:10px 0 0}
-@media(max-width:600px){.g{min-width:0;padding:5px 9px}.g b{font-size:19px}.tr{top:calc(max(12px,env(safe-area-inset-top)) + 62px)}.tr button{padding:0 10px;font-size:14px}body.touch #hint{top:134px}}
+@media(max-width:600px){.g{min-width:0;padding:5px 9px}.g b{font-size:19px}.tr{top:calc(max(12px,env(safe-area-inset-top)) + 62px)}.tr button{padding:0 10px;font-size:14px}body.touch #hint{top:196px}#job{top:calc(max(12px,env(safe-area-inset-top)) + 124px)}}
 </style>
 </head>
 <body class="picking">
@@ -68,16 +80,20 @@ body.picking #hint,body.picking #boost,body.picking #bPause{display:none}
   <button id="bPause" aria-pressed="false">일시정지</button>
 </div>
 <button id="boost" aria-label="가속">가속</button>
+<button id="drop" aria-label="화물 투하">투하</button>
+<div id="job" aria-live="polite"><b id="jName">의뢰를 찾는 중…</b><span id="jCargo"></span><small id="jScore"></small></div>
+<div id="tgt"><i></i><span></span></div>
 <div id="joy"><i></i></div>
-<div id="hint">방향키·WASD로 조종 · Space 가속 · 손을 떼면 수평 비행</div>
+<div id="hint">방향키·WASD 조종 · Space 가속 · E 화물 투하 · 흰 고리가 예상 착지점</div>
 <div id="msg"></div>
 <div id="start">
   <div class="card">
-    <h1>바다 위 비행</h1>
+    <h1>하늘 우체부</h1>
     <div id="pick" role="radiogroup" aria-label="기체 선택"></div>
     <ul>
       <li><b>모바일</b>: 화면을 끌어서 조종, 오른쪽 아래 버튼으로 가속</li>
       <li><b>PC</b>: 방향키·WASD, Space 가속 (마우스로 끌어도 됨)</li>
+      <li>빛기둥이 선 섬의 과녁에 낙하산 화물을 떨어뜨리세요. 흰 고리가 예상 착지점, 가운데일수록 높은 점수</li>
       <li>손을 떼면 수평으로 돌아오고, 바다나 섬에 부딪히면 하늘에서 다시 시작합니다</li>
     </ul>
     <button id="go">비행 시작</button>
@@ -91,7 +107,7 @@ body.picking #hint,body.picking #boost,body.picking #bPause{display:none}
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-if (isTouch) document.body.classList.add('touch'), $('hint').textContent = '화면을 끌어서 조종 · 손을 떼면 수평 비행';
+if (isTouch) document.body.classList.add('touch'), $('hint').textContent = '끌어서 조종 · 투하 버튼으로 화물 · 흰 고리가 예상 착지점';
 $('load').textContent = '';
 
 /* ---------- 렌더러 / 장면 ---------- */
@@ -189,7 +205,7 @@ function makeIsland(ix,iz){
   const shore=new THREE.Mesh(new THREE.CircleGeometry(R*1.9,28), new THREE.ShaderMaterial({transparent:true,depthWrite:false,
     uniforms:{uR:{value:R},uT:waterU.uTime,uA:{value:new THREE.Vector4(...A,0)},uP:{value:new THREE.Vector4(...P,0)}},vertexShader:shoreVS,fragmentShader:shoreFS}));
   shore.rotation.x=-Math.PI/2; shore.position.y=0.25; g.add(shore);
-  const isl={R,H,f,prof,g};
+  const isl={R,H,f,prof,g,ix,iz,key:ix+','+iz};
   const n=6+Math.floor(r()*14), trees=new THREE.InstancedMesh(treeGeo,treeMat,n), m=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3();
   for (let i=0;i<n;i++){
     const ph=r()*6.283, d=R*(0.3+r()*0.55)*f(ph), x=Math.sin(ph)*d, z=Math.cos(ph)*d, h=heightAt(isl,x,z), sz=4+r()*5;
@@ -601,10 +617,10 @@ function buildApache(){
 
 /* ---------- 기체 목록 ---------- */
 const FLEET = {
-  light:  {name:'경비행기',         desc:'4인승 고익 단발기 · 다루기 쉬움',       build:buildLight,  cruise:56,  boost:92,  turn:0.85, roll:62, pitch:32, agil:1.0, cam:14, clear:1.6},
-  a10:    {name:'A-10 썬더볼트 II', desc:'근접지원 공격기 · 빠르고 날렵함',       build:buildA10,    cruise:100, boost:160, turn:1.05, roll:78, pitch:35, agil:1.3, cam:27, clear:2.2},
-  c130:   {name:'C-130J 수송기',    desc:'4발 터보프롭 수송기 · 크고 묵직함',     build:buildC130,   cruise:85,  boost:125, turn:0.5,  roll:38, pitch:20, agil:0.6, cam:60, clear:3.8},
-  apache: {name:'AH-64 아파치',     desc:'공격 헬리콥터 · 느리지만 선회가 빠름', build:buildApache, cruise:46,  boost:76,  turn:1.25, roll:40, pitch:26, agil:1.2, cam:25, clear:2.0},
+  light:  {name:'경비행기',         desc:'다루기 쉬움 · 화물 3개',       build:buildLight,  cruise:56,  boost:92,  turn:0.85, roll:62, pitch:32, agil:1.0, cam:14, clear:1.6, cargo:3, crate:1.0},
+  a10:    {name:'A-10 썬더볼트 II', desc:'빠르고 날렵함 · 화물 2개',       build:buildA10,    cruise:100, boost:160, turn:1.05, roll:78, pitch:35, agil:1.3, cam:27, clear:2.2, cargo:2, crate:0.9},
+  c130:   {name:'C-130J 수송기',    desc:'크고 묵직함 · 화물 5개',     build:buildC130,   cruise:85,  boost:125, turn:0.5,  roll:38, pitch:20, agil:0.6, cam:60, clear:3.8, cargo:5, crate:1.8},
+  apache: {name:'AH-64 아파치',     desc:'느리지만 선회가 빠름 · 화물 4개', build:buildApache, cruise:46,  boost:76,  turn:1.25, roll:40, pitch:26, agil:1.2, cam:25, clear:2.0, cargo:4, crate:1.0},
 };
 
 const craft = new THREE.Group(); craft.rotation.order='YXZ'; scene.add(craft);
@@ -619,7 +635,7 @@ $('bInv').setAttribute('aria-pressed',String(invert));
 
 /* 키보드 */
 const keys=new Set();
-addEventListener('keydown',e=>{ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault(); keys.add(e.key.toLowerCase()); if(e.key==='p'||e.key==='P') togglePause(); });
+addEventListener('keydown',e=>{ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault(); keys.add(e.key.toLowerCase()); if(e.key==='p'||e.key==='P') togglePause(); if(!e.repeat && ['e','f','enter'].includes(e.key.toLowerCase())) drop(); });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 
@@ -638,6 +654,8 @@ bb.addEventListener('pointerdown',e=>{ e.preventDefault(); bb.setPointerCapture(
 const bEnd=()=>{ S.boost=false; bb.classList.remove('on'); };
 bb.addEventListener('pointerup',bEnd); bb.addEventListener('pointercancel',bEnd);
 bb.addEventListener('contextmenu',e=>e.preventDefault());
+$('drop').addEventListener('pointerdown',e=>{ e.preventDefault(); drop(); });
+$('drop').addEventListener('contextmenu',e=>e.preventDefault());
 
 $('bInv').onclick=()=>{ invert=!invert; $('bInv').setAttribute('aria-pressed',String(invert)); try{ localStorage.setItem('fly-invert',invert?'1':'0'); }catch(e){} };
 function togglePause(){ if(!S.started) return; S.paused=!S.paused; $('bPause').setAttribute('aria-pressed',String(S.paused)); $('bPause').textContent=S.paused?'계속':'일시정지'; say(S.paused?'일시정지':'',!S.paused); }
@@ -660,13 +678,17 @@ function showStart(on){
   $('start').hidden=!on; document.body.classList.toggle('picking',on); S.started=!on; setOffset();
   if (on && S.paused) togglePause();
   if (on) $('go').focus({preventScroll:true});
-  else if (!hintShown){ hintShown=true; setTimeout(()=>$('hint').style.opacity=0,7000); }
+  else {
+    if (!hintShown){ hintShown=true; setTimeout(()=>$('hint').style.opacity=0,9000); }
+    if (J.kind!==SPEC){ J.kind=SPEC; J.left=SPEC.cargo; }   // 기체를 바꾸면 화물을 새로 실음
+    if (!J.target && !J.wait) newJob(); else hudJob();
+  }
 }
 $('go').onclick=()=>showStart(false);
 $('bPick').onclick=()=>showStart(true);
 
 const msg=$('msg'); let msgT=0;
-function say(t,fade=true){ msg.textContent=t; msg.style.opacity=t?1:0; clearTimeout(msgT); if(t&&fade) msgT=setTimeout(()=>msg.style.opacity=0,1600); }
+function say(t,fade=true){ msg.textContent=t; msg.style.opacity=t?1:0; clearTimeout(msgT); if(t&&fade) msgT=setTimeout(()=>msg.style.opacity=0,2400); }
 
 function respawn(){
   S.pos.y=170; S.pitch=0; S.roll=0; S.speed=SPEC.cruise; S.dead=0;
@@ -682,8 +704,151 @@ function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setS
   cloudU.uScale.value = h*renderer.getPixelRatio()/(2*Math.tan(camera.fov*Math.PI/360)); }
 const ro=new ResizeObserver(resize); ro.observe(stage); resize();
 
+/* ---------- 배달: 목표 섬, 낙하산 화물, 정확도 점수 ---------- */
+const SYL=['물','바','소','라','해','달','별','모','래','고','동','진','초','록','파','도','윤','슬','가','람','나','리','새','솔','은','빛'];
+function islandName(ix,iz){ const r=rng(ix*7+3,iz*13+5); let a=SYL[Math.floor(r()*SYL.length)], b=SYL[Math.floor(r()*SYL.length)]; if(a===b) b='섬'; return a+b+(b==='섬'?'':'섬'); }
+const WIND = new THREE.Vector3(2.5,0,-1.5);
+const BULL=10, EDGE=40;                         // 과녁: 10 m 안이면 만점, 40 m 밖이면 0점
+const scoreOf = d => d<=BULL ? 100 : Math.max(0, Math.round(100*(1-(d-BULL)/(EDGE-BULL))));
+
+// 목표 표시: 멀리서도 보이는 빛기둥 + 섬 꼭대기 위 홀로그램 과녁
+const beamM = new THREE.ShaderMaterial({transparent:true, depthWrite:false, fog:false, side:THREE.DoubleSide,
+  uniforms:{uT:waterU.uTime, uF:{value:1}},
+  vertexShader:`varying float vY; void main(){ vY=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`uniform float uT,uF; varying float vY; void main(){ float a=pow(1.-vY,1.5)*(.42+.1*sin(uT*3.))*uF; gl_FragColor=vec4(1.,.5,.16,a); }`});
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(5,5,700,12,1,true).translate(0,350,0), beamM);
+const ringM = new THREE.ShaderMaterial({transparent:true, depthWrite:false, depthTest:false, side:THREE.DoubleSide,
+  uniforms:{uT:waterU.uTime},
+  vertexShader:`varying vec2 vP; void main(){ vP=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`uniform float uT; varying vec2 vP;
+    void main(){ float r=length(vP);
+      float a=smoothstep(${(BULL).toFixed(1)},${(BULL-1.5).toFixed(1)},r)*.55 + smoothstep(1.2,0.,abs(r-${((BULL+EDGE)/2).toFixed(1)}))*.7 + smoothstep(1.6,0.,abs(r-${(EDGE-1).toFixed(1)}))*.9;
+      a+=smoothstep(2.,0.,abs(r-mod(uT*14.,${EDGE.toFixed(1)})))*.35;
+      gl_FragColor=vec4(mix(vec3(1.,.45,.12),vec3(1.),step(r,${BULL.toFixed(1)})*.35),min(a,.95)); }`});
+const ring = new THREE.Mesh(new THREE.CircleGeometry(EDGE,48).rotateX(-PI/2), ringM); ring.renderOrder=8;
+const marker = new THREE.Group(); marker.add(beam, ring); marker.visible=false; scene.add(marker);
+// 예상 착지점 (항상 보이게 깊이 테스트 끔)
+const aim = new THREE.Mesh(new THREE.RingGeometry(4,6,24).rotateX(-PI/2), new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthTest:false,depthWrite:false,fog:false}));
+aim.renderOrder=9; aim.visible=false; scene.add(aim);
+
+const J = {target:null, prev:null, id:0, left:0, score:0, done:0, best:0, cool:0, wait:0};
+try{ J.best=+localStorage.getItem('fly-best')||0; }catch(e){}
+const crates=[];
+const crateM=std(0xb07a43,0.85,0), chuteA=std(0xf26b1d,0.7,0,{side:THREE.DoubleSide}), chuteB=std(0xffffff,0.7,0,{side:THREE.DoubleSide});
+const boxG=new THREE.BoxGeometry(1,1,1), canG=new THREE.SphereGeometry(1,8,3,0,TAU,0,PI/2);
+const lineM=new THREE.LineBasicMaterial({color:0x333333});
+
+function groundAt(x,z){   // 그 지점의 지면 높이와 섬 (없으면 바다)
+  let h=-99, hit=null;
+  for (const isl of islands.values()) if (isl){
+    const dx=x-isl.g.position.x, dz=z-isl.g.position.z;
+    if (Math.abs(dx)<isl.R*1.5 && Math.abs(dz)<isl.R*1.5){ const y=heightAt(isl,dx,dz); if (y>h){ h=y; hit=isl; } }
+  }
+  return h>0 ? {h, isl:hit} : {h:0, isl:null};
+}
+function targetPos(v){ const t=J.target; return v.set(t.wx-world.ox, t.H*1.01, t.wz-world.oz); }
+
+function chooseTarget(){
+  const all=[...islands.values()].filter(i=>i && i.key!==J.prev && i.key!==J.target?.key);
+  const dist=i=>Math.hypot(i.g.position.x-S.pos.x, i.g.position.z-S.pos.z);
+  const pool=all.filter(i=>{ const d=dist(i); return d>700 && d<2600; });
+  const pick=(pool.length?pool:all).sort((a,b)=>Math.abs(dist(a)-1400)-Math.abs(dist(b)-1400))[Math.floor(Math.random()*Math.min(3,pool.length||all.length))];
+  return pick ? {key:pick.key, wx:pick.wx, wz:pick.wz, H:pick.H, R:pick.R, name:islandName(pick.ix,pick.iz)} : null;
+}
+function newJob(){
+  J.prev=J.target?.key; J.target=chooseTarget(); J.id++; J.left=SPEC.cargo; J.wait=0;
+  if (!J.target){ J.wait=1; return; }
+  ring.position.y=0; beam.position.y=0;
+  say(`새 의뢰: ${J.target.name}\n화물 ${J.left}개를 과녁에 떨어뜨리세요`);
+  hudJob();
+}
+function hudJob(){
+  $('jName').textContent = J.target ? `${J.target.name}에 배달` : '의뢰를 찾는 중…';
+  $('jCargo').textContent = '■'.repeat(J.left)+'□'.repeat(Math.max(0,SPEC.cargo-J.left));
+  $('jScore').textContent = `점수 ${J.score} · 배달 ${J.done}건 · 최고 ${J.best}`;
+}
+function drop(){
+  if (!S.started || S.paused || S.dead || !J.target || J.left<=0 || J.cool>0) return;
+  J.left--; J.cool=0.5; hudJob();
+  const s=SPEC.crate, g=new THREE.Group();
+  const box=new THREE.Mesh(boxG,crateM); box.scale.setScalar(s); g.add(box);
+  const chute=new THREE.Group(); chute.scale.setScalar(0.01); g.add(chute);
+  const can=new THREE.Mesh(canG, J.left%2?chuteA:chuteB); can.scale.set(3.2*s,1.5*s,3.2*s); can.position.y=4.2*s; chute.add(can);
+  const lg=new THREE.BufferGeometry().setFromPoints([[-1,1],[1,1],[-1,-1],[1,-1]].flatMap(([x,z])=>[new THREE.Vector3(x*0.5*s,0.5*s,z*0.5*s),new THREE.Vector3(x*2.9*s,4.2*s,z*2.9*s)]));
+  chute.add(new THREE.LineSegments(lg,lineM));
+  fwd.set(-Math.sin(S.yaw)*Math.cos(S.pitch), Math.sin(S.pitch), -Math.cos(S.yaw)*Math.cos(S.pitch));
+  g.position.copy(S.pos).y -= SPEC.clear+s;
+  scene.add(g);
+  crates.push({g, chute, vel:fwd.clone().multiplyScalar(S.speed), t:0, half:s/2, job:J.id, landed:false, water:false, life:0});
+}
+function stepCrate(p,v,t,dt){   // 화물 한 걸음: 처음엔 자유낙하, 0.7초 뒤 낙하산이 펴지면 바람을 따라 천천히
+  if (t<0.7){ v.y-=9.8*dt; }
+  else { const k=1-Math.exp(-1.6*dt); v.x+=(WIND.x-v.x)*k; v.z+=(WIND.z-v.z)*k; v.y+=(-6-v.y)*Math.min(1,k*1.5); }
+  p.addScaledVector(v,dt);
+}
+function land(c,gr){
+  c.landed=true; c.g.position.y=gr.h+c.half;
+  if (c.job!==J.id) return;
+  let sc=0, txt;
+  if (!gr.isl){ c.water=true; txt='풍덩! 화물이 바다에 빠졌어요'; }
+  else if (gr.isl.key!==J.target.key) txt='다른 섬에 떨어졌어요';
+  else {
+    const d=Math.hypot(c.g.position.x-(J.target.wx-world.ox), c.g.position.z-(J.target.wz-world.oz)); sc=scoreOf(d);
+    txt = sc===100 ? `완벽 배달! ${Math.round(d)} m\n+100` : sc>=70 ? `정확해요! ${Math.round(d)} m\n+${sc}` : sc>0 ? `배달 완료 · ${Math.round(d)} m\n+${sc}` : `아쉽게 빗나갔어요 · ${Math.round(d)} m`;
+  }
+  if (sc>0){
+    J.score+=sc; J.done++; if (J.score>J.best){ J.best=J.score; try{ localStorage.setItem('fly-best',J.best); }catch(e){} }
+    say(txt); J.id++; hudJob(); setTimeout(newJob,2200);
+  } else if (J.left<=0 && !crates.some(o=>!o.landed && o.job===J.id)){
+    say(txt+'\n화물이 바닥나서 새 의뢰를 받아요'); J.id++; setTimeout(newJob,2600);
+  } else say(txt);
+}
+const tp=new THREE.Vector3(), pp=new THREE.Vector3(), pv=new THREE.Vector3(), tgtEl=$('tgt'), tgtTxt=tgtEl.lastChild;
+function updateDelivery(dt){
+  J.cool-=dt;
+  if (J.wait>0 && S.started){ J.wait-=dt; if (J.wait<=0) newJob(); }
+  for (let i=crates.length-1;i>=0;i--){
+    const c=crates[i];
+    if (!c.landed){
+      c.t+=dt; stepCrate(c.g.position,c.vel,c.t,dt);
+      if (c.t>0.7) c.chute.scale.setScalar(Math.min(1,c.chute.scale.x+dt*2.5));
+      c.g.rotation.y+=dt*0.4;
+      const gr=groundAt(c.g.position.x,c.g.position.z);
+      if (c.g.position.y<=gr.h+c.half) land(c,gr);
+    } else {
+      c.life+=dt;
+      c.chute.scale.y=Math.max(0.01,c.chute.scale.y-dt*1.5);           // 낙하산이 접힘
+      if (c.water) c.g.position.y = Math.sin(c.life*2)*0.2 - c.life*0.4;  // 둥실거리다 가라앉음
+      if (c.life>(c.water?5:14)){ scene.remove(c.g); crates.splice(i,1); }
+    }
+  }
+  const show = S.started && !!J.target;
+  marker.visible=show; aim.visible=false; tgtEl.style.display='none';
+  if (!show) return;
+  targetPos(tp); marker.position.set(tp.x,0,tp.z); ring.position.y=tp.y+0.6; beam.position.y=tp.y;
+  const dist=Math.hypot(tp.x-S.pos.x, tp.z-S.pos.z);
+  beamM.uniforms.uF.value = Math.min(1, Math.max(0.12, (Math.hypot(tp.x-camera.position.x, tp.z-camera.position.z)-60)/500)) * (1-aimCam*0.7);   // 가까우면 옅게
+  // 가까워지면 예상 착지점 표시
+  if (dist<1100 && J.left>0 && !S.dead){
+    pp.copy(S.pos); pp.y-=SPEC.clear+SPEC.crate;
+    pv.set(-Math.sin(S.yaw)*Math.cos(S.pitch), Math.sin(S.pitch), -Math.cos(S.yaw)*Math.cos(S.pitch)).multiplyScalar(S.speed);
+    for (let k=0,t=0;k<500;k++,t+=0.1){ stepCrate(pp,pv,t,0.1); const gr=groundAt(pp.x,pp.z); if (pp.y<=gr.h){ pp.y=gr.h+0.4; aim.visible=true; break; } }
+    if (aim.visible){ aim.position.copy(pp); aim.scale.setScalar(Math.max(1,camera.position.distanceTo(pp)/160)); }
+  }
+  // 화면 위 목표 라벨 / 화면 밖이면 가장자리 화살표
+  tgtTxt.textContent = `${J.target.name} · ${dist<1000?Math.round(dist)+' m':(dist/1000).toFixed(1)+' km'}`;
+  const v=tp.clone(); v.y+=30; v.project(camera);
+  let x=v.x, y=v.y, on = v.z<1 && Math.abs(x)<0.86 && Math.abs(y)<0.78;
+  if (!on){ if (v.z>1){ x=-x; y=-y; } const k=1/Math.max(Math.abs(x)/0.86, Math.abs(y)/0.72, 1e-3); x*=k; y*=k; }
+  const W=stage.clientWidth, H=stage.clientHeight;
+  tgtEl.style.display='flex';
+  tgtEl.style.transform=`translate(${(x+1)/2*W}px,${(1-y)/2*H}px)`;
+  tgtEl.firstChild.style.transform = on ? 'rotate(180deg)' : `rotate(${Math.atan2(x,y)*180/PI}deg)`;
+  tgtEl.classList.toggle('edge',!on);
+}
+
 /* ---------- 루프 ---------- */
-const clock=new THREE.Clock(); let t=0, islandT=0;
+const clock=new THREE.Clock(); let t=0, islandT=0, aimCam=0;
 const D2R=Math.PI/180, fwd=new THREE.Vector3(), off=new THREE.Vector3(), damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 updateIslands(S.pos.x,S.pos.z);
 renderer.setAnimationLoop(()=>{
@@ -732,17 +897,21 @@ renderer.setAnimationLoop(()=>{
     const sx=Math.round(S.pos.x/CELL)*CELL, sz=Math.round(S.pos.z/CELL)*CELL;
     S.pos.x-=sx; S.pos.z-=sz; camPos.x-=sx; camPos.z-=sz; world.ox+=sx; world.oz+=sz;
     for (const isl of islands.values()) if (isl) isl.g.position.set(isl.wx-world.ox,0,isl.wz-world.oz);
+    for (const c of crates){ c.g.position.x-=sx; c.g.position.z-=sz; }
     waterU.uOff.value.set(world.ox,world.oz); cloudU.uOff.value.set(world.ox,world.oz);
     craft.position.copy(S.pos);
   }
   islandT-=dt; if (islandT<=0){ updateIslands(S.pos.x,S.pos.z); islandT=0.5; }
+  if (!S.paused) updateDelivery(dt);
 
   /* 3인칭 추적 카메라: 기수 방향 뒤쪽 위, 부드럽게 따라감 */
-  off.set(Math.sin(S.yaw)*Math.cos(S.pitch*0.6), 0.22-Math.sin(S.pitch)*0.5, Math.cos(S.yaw)*Math.cos(S.pitch*0.6)).normalize().multiplyScalar(SPEC.cam*(1+(S.speed-SPEC.cruise)/SPEC.cruise*0.15));
+  aimCam = damp(aimCam, aim.visible?1:0, 1.5, dt);   // 투하 조준 중엔 카메라를 높여 내려다봄
+  off.set(Math.sin(S.yaw)*Math.cos(S.pitch*0.6), 0.22+aimCam*0.5-Math.sin(S.pitch)*0.5, Math.cos(S.yaw)*Math.cos(S.pitch*0.6)).normalize().multiplyScalar(SPEC.cam*(1+(S.speed-SPEC.cruise)/SPEC.cruise*0.15));
   const want = S.pos.clone().add(off); want.y=Math.max(want.y, SPEC.clear+1);
   camPos.x=damp(camPos.x,want.x,5,dt); camPos.y=damp(camPos.y,want.y,4,dt); camPos.z=damp(camPos.z,want.z,5,dt);
   camera.position.copy(camPos);
   look.set(-Math.sin(S.yaw),Math.sin(S.pitch)*0.6,-Math.cos(S.yaw)).multiplyScalar(SPEC.cam).add(S.pos); look.y+=SPEC.cam*0.14;
+  if (aimCam>0.01) look.lerp(aim.position, aimCam*0.45);
   camera.lookAt(look); camera.rotateZ(-S.roll*0.28);
   camera.fov = damp(camera.fov, (camera.aspect<1?72:60)+(S.speed-SPEC.cruise)/(SPEC.boost-SPEC.cruise)*10, 3, dt); camera.updateProjectionMatrix();
 
