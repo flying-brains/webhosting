@@ -145,7 +145,7 @@ const UPG=[
  {id:'lane',ic:'lane',name:'울타리 넓히기',base:40,mul:2.45,max:9,desc:()=>`울타리 ${lanes()} → ${Math.min(10,lanes()+1)}줄 (넓힐수록 시야가 멀어져요)`},
  {id:'spring',ic:'spring',name:'스프링 발굽',base:15,mul:1.55,max:12,desc:()=>`점프 시간 ${jumpDur(0).toFixed(2)} → ${jumpDur(1).toFixed(2)}초`},
  {id:'collie',ic:'collie',name:'보더콜리',base:45,mul:1.38,max:30,desc:()=>`양 떼 ${flock(0)} → ${flock(1)}마리를 약 ${Math.round(collieGap(1))}초마다 몰고 와요`},
- {id:'shep',ic:'shep',name:'셰퍼드',base:60,mul:1.36,max:30,desc:()=>`"멍멍!" 짖으면 울타리 앞에서 기다리던 양이 전부 넘어가요. 짖는 간격 ${shepLv()?f1(barkGap(0))+'초':'없음'} → ${f1(barkGap(1))}초`},
+ {id:'shep',ic:'shep',name:'셰퍼드',base:60,mul:1.36,max:30,desc:()=>`"멍멍!" 짖으면 줄마다 맨 앞 양이 한꺼번에 넘어가요. 짖는 간격 ${shepLv()?barkGap(0).toFixed(1)+'초':'없음'} → ${barkGap(1).toFixed(1)}초`},
  {id:'wool',ic:'wool',name:'폭신한 양털',base:20,mul:1.5,max:50,desc:()=>`양 한 마리당 졸음 ${f1(zzzBase(0))} → ${f1(zzzBase(1))}`},
  {id:'meadow',ic:'meadow',name:'넓은 목초지',base:30,mul:2.3,max:8,desc:()=>`줄마다 기다릴 자리 ${qCap(0)} → ${qCap(1)}칸, 인내심 +3초`+(qCap(1)>laneCap(0,1)?` (지금 시야엔 ${laneCap(0,1)}칸까지 보여요)`:'')},
  {id:'bell',ic:'bell',name:'황금 방울',base:150,mul:2.4,max:6,desc:()=>`꿈양이 더 자주, 더 오래 (약 ${Math.round(goldenGap(0))} → ${Math.round(goldenGap(1))}초마다)`}
@@ -191,7 +191,7 @@ const arrival=(d=0)=>0.33*Math.pow(1.21,u('clover')+d)*(1+0.25*s('moon'))*(buff.
 const jumpDur=(d=0)=>Math.max(0.22,1.1*Math.pow(0.87,u('spring')+d));
 const laneCd=()=>jumpDur()*0.45;
 const shepLv=(d=0)=>Math.max(u('shep')+d+2*s('lullaby'),buff.whistle>0?3:0);
-const barkGap=(d=0)=>{const l=shepLv(d);return l>0?Math.max(1.5,10*Math.pow(0.9,l-1))/(buff.whistle>0?4:1):0};
+const barkGap=(d=0)=>{const l=shepLv(d);return l>0?Math.max(0.5,3.5*Math.pow(0.9,l-1))/(buff.whistle>0?3:1):0};
 const collieLv=(d=0)=>u('collie')+d+2*s('lullaby');
 const collieGap=(d=0)=>{const l=collieLv(d);return Math.max(5,35*Math.pow(0.9,l-1))/(buff.whistle>0?4:1)};
 const flock=(d=0)=>5+2*collieLv(d);
@@ -244,12 +244,10 @@ function spawnSheep(x0,hurry){
   sheep.push(sp);Q[best].push(sp);return sp;
 }
 function bark(){
-  shep.anim=BARK;tone(260,.12,.06,'square');tone(190,.14,.05,'square',.06);tone(250,.12,.05,'square',.22);tone(180,.14,.04,'square',.28);
-  const fx=fenceX();let c=0;
-  for(let i=0;i<Q.length;i++){const q=Q[i],sc=laneS(laneY(i));let j=0;
-    while(q.length&&q[0].still&&q[0].state==='q'){const sp=q.shift();sp.state='jump';sp.t=-j*.07;sp.x0=sp.x;sp.du=Math.max(76,(fx+46*sc-sp.x)/sc);sp.D=jumpDur()+Math.min(.5,(sp.du-76)/400);countSheep(sp,'bark');j++;c++}
-    if(j)laneNext[i]=clock+laneCd()+j*.07}
-  if(c>=5)floater(fx,gTop()-30*K,`${c}마리 한꺼번에!`,'#ffd9a0',18)
+  shep.len=shep.anim=Math.min(BARK,barkGap()*.85);const g=barkGap();
+  if(g>=1.2){tone(260,.12,.06,'square');tone(190,.14,.05,'square',.06)}else if(Math.random()<.5)tone(230,.1,.04,'square');
+  for(let i=0;i<Q.length;i++){const q=Q[i];
+    if(q.length&&q[0].still&&q[0].state==='q'){const sp=q.shift();sp.state='jump';sp.t=0;sp.x0=sp.x;sp.du=76;sp.D=jumpDur();countSheep(sp,'bark');laneNext[i]=clock+laneCd()}}
 }
 function shepPos(){const n=lanes(),y=laneY(n-1),sc=laneS(y);return{x:fenceX()+34*sc,y:Math.min(H-4,y+16*sc),sc}}
 function rip(x,y,col,spark){ripples.push({x,y,t:0,col});if(spark)for(let i=0;i<7;i++){const a=Math.random()*7,v=rnd(60,140);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,life:rnd(.35,.6),c:col})}}
@@ -429,7 +427,7 @@ function render(){
   items.sort((a,b)=>a.y-b.y);
   for(const it of items){
     if(it.k===3){const d=it.o;drawDog(d.x,d.y,laneS(laneY(lanes()-1))*1.05,{type:'collie',ph:d.ph,flip:d.state==='out'});continue}
-    if(it.k===4){const sp=it.o,ds=sp.sc*1.15,pr=shep.anim>0?1-shep.anim/BARK:1,hop=shep.anim>0?Math.sin(Math.PI*Math.min(1,pr*2))*12*ds:0;
+    if(it.k===4){const sp=it.o,ds=sp.sc*1.15,pr=shep.anim>0?1-shep.anim/(shep.len||BARK):1,hop=shep.anim>0?Math.sin(Math.PI*Math.min(1,pr*2))*12*ds:0;
       if(shep.anim>0){const R0=(20+pr*160)*ds;c.strokeStyle=`rgba(255,217,160,${.55*(1-pr)})`;c.lineWidth=3;c.beginPath();c.ellipse(sp.x,sp.y,R0,R0*.3,0,0,7);c.stroke()}
       drawDog(sp.x,sp.y-hop,ds,{type:'shep',sit:1,bark:shep.anim>0,flip:1});
       if(shep.anim>0){const mx=sp.x-14*ds,my=sp.y-hop-26*ds;c.lineCap='round';
