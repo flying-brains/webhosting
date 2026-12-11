@@ -79,7 +79,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .modal button{margin:12px 6px 0;padding:10px 18px;border-radius:12px;border:0;font:16px Jua,sans-serif;cursor:pointer}
 .yes{background:var(--warn);color:#2a0b06}.nope{background:#ffffff1a;color:var(--ink)}
 button:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){#hint{animation:none}#over.on{animation:none}}
+#title{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;background:radial-gradient(circle at 80% 14%,#ffe9a830 0,transparent 120px),linear-gradient(#070b26,#1b2160 60%,#3b3f8f);transition:opacity .8s;isolation:isolate}
+#title::before{content:'';position:absolute;left:-20%;right:-20%;bottom:-11vh;height:24vh;border-radius:50%;background:#1f4a35;z-index:-1}
+#title::after{content:'';position:absolute;right:calc(20% - 24px);top:calc(14% - 24px);width:48px;height:48px;border-radius:50%;box-shadow:-10px 6px 0 0 #ffe9a8;z-index:-1}
+#title.off{opacity:0;pointer-events:none}
+#title .card h1{font-size:clamp(44px,12vw,72px);margin:0;line-height:1}
+#title .sub{font:clamp(20px,5vw,26px) Jua,sans-serif;color:var(--dim);margin:6px 0 18px}
+.story p{margin:0 0 6px;font-size:17px;opacity:0;animation:rise 1s ease forwards}
+.story p:nth-child(2){animation-delay:.7s}.story p:nth-child(3){animation-delay:1.4s}.story p:nth-child(4){animation-delay:2.1s;color:var(--moon)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.mini{width:220px;height:110px;margin:4px auto 14px;display:block}
+.mini .sh{animation:hop 2.6s ease-in-out infinite}
+@keyframes hop{0%{transform:translate(-80px,0)}38%{transform:translate(-22px,0)}50%{transform:translate(0,-38px)}62%{transform:translate(22px,0)}100%{transform:translate(80px,0)}}
+.tbtn{display:block;width:100%;max-width:300px;margin:10px auto 0;padding:14px;border-radius:16px;border:0;font:20px Jua,sans-serif;cursor:pointer;background:var(--moon);color:#1a1640}
+.tbtn.alt{background:#ffffff1a;color:var(--ink);font-size:17px}
+.tinfo{color:var(--dim);font-size:14px;margin-top:14px}
+.modal .danger{display:block;margin:16px auto 0;background:none;color:var(--warn);font-size:14px;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){#hint{animation:none}#over.on{animation:none}.mini .sh{animation:none}.story p{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -104,7 +120,15 @@ button:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
   </section>
 </div>
 <div id="over"><div class="card" id="card"></div></div>
-<div class="modal" id="modal"><div class="box"><p>이번 회차를 처음부터 다시 할까요?<br><small style="color:var(--dim)">꿈의 선물과 꿈 일기는 그대로 남아요.</small></p><button class="nope" id="mNo">아니요</button><button class="yes" id="mYes">다시 하기</button></div></div>
+<div class="modal" id="modal"><div class="box"><p>이번 회차를 처음부터 다시 할까요?<br><small style="color:var(--dim)">꿈의 선물과 꿈 일기는 그대로 남아요.</small></p><button class="nope" id="mNo">아니요</button><button class="yes" id="mYes">다시 하기</button><button class="danger" id="mAll">모든 진행도 초기화…</button></div></div>
+<div class="modal" id="modal2"><div class="box"><p><b style="font:20px Jua,sans-serif;color:var(--warn)">모든 진행도를 지울까요?</b><br><br>지금 밤의 진행, 꿈의 선물, 꿈 일기, 잠든 횟수와 최고 기록이 <b>모두 사라지고</b> 첫 번째 밤부터 다시 시작해요. 되돌릴 수 없어요.</p><button class="nope" id="m2No">취소</button><button class="yes" id="m2Yes">모두 지우기</button></div></div>
+<div id="title"><div class="card">
+  <svg class="mini" viewBox="-110 -60 220 110" aria-hidden="true"><path d="M-110 40Q0 20 110 40V50H-110z" fill="#2e6b45"/><g fill="#b98a5c"><rect x="-4" y="0" width="7" height="40" rx="2"/><rect x="-26" y="10" width="52" height="5" rx="2"/><rect x="-26" y="24" width="52" height="5" rx="2"/></g>
+  <g class="sh"><g transform="translate(0,40)"><g stroke="#2b2b38" stroke-width="3.5" stroke-linecap="round"><path d="M-9-8v8M-4-8v8M5-8v8M10-8v8"/></g><g fill="#fbfbff"><circle cx="-10" cy="-16" r="8"/><circle cx="-2" cy="-20" r="9"/><circle cx="7" cy="-17" r="8"/><circle cx="-5" cy="-11" r="8"/><circle cx="5" cy="-10" r="8"/><circle cx="12" cy="-13" r="6"/></g><ellipse cx="18" cy="-17" rx="6.2" ry="7.5" fill="#34344a" transform="rotate(20 18 -17)"/><circle cx="19.5" cy="-18.5" r="1.6" fill="#fff"/></g></g></svg>
+  <h1>양 세기</h1><p class="sub">잠들 때까지</p>
+  <div class="story"><p>오늘도 잠이 오지 않는 밤.</p><p>눈을 감으면 작은 울타리 하나가 떠올라요.</p><p>양이 한 마리씩 찾아와 울타리를 넘어요.</p><p>만 마리를 세면, 분명 잠들 수 있을 거예요.</p></div>
+  <div id="tBtns"></div><p class="tinfo" id="tInfo"></p>
+</div></div>
 
 <script>
 {
@@ -177,7 +201,8 @@ const DREAMS=[
 ];
 
 /* ---------- 상태 ---------- */
-let meta={S:{},runs:0,dreams:[],best:null,muted:false};
+const META0=()=>({S:{},runs:0,dreams:[],best:null,muted:false});
+let meta=META0();
 let run;
 const unlocked=g=>run.count>=g.at||u(g.id)>0;
 const u=id=>run.U[id]||0, s=id=>meta.S[id]||0;
@@ -288,7 +313,7 @@ function countSheep(sp,src){
 function milestone(m){const t={100:'양 백 마리. 아직 눈이 말똥말똥해요',500:'오백 마리… 하품이 한 번 나왔어요',1000:'천 마리! 늑대가 양 틈에 섞여 올지도 몰라요',2500:'눈꺼풀이 조금 무거워졌어요',5000:'절반! 베개가 점점 포근해져요',7500:'꾸벅… 꾸벅…',9000:'거의 다 왔어요. 숨소리가 느려져요',9900:'백 마리만 더…'}[m];toast(t,3200);tone(523,.6,.04,'triangle');tone(784,.8,.04,'triangle',.15)}
 
 function tap(px,py){
-  audio();$('hint').style.display='none';if(ended)return;
+  if(paused)return;audio();$('hint').style.display='none';if(ended)return;
   if(u('wdog')>0){const wp=wdPos();if(Math.hypot(px-wp.x,py-(wp.y-18*K))<Math.max(48,40*K)){if(wdReady()){rip(px,py,'#ffd84a',1);startHowl()}else{rip(px,py,'rgba(255,255,255,.5)');if(wd.howl<=0)floater(wp.x,wp.y-50*K,`${Math.ceil(wd.cd)}초 후에 울 수 있어요`,'#a9b0d8',13)}return}}
   if(gold&&Math.hypot(px-gold.x,py-gold.y)<34*K){rip(px,py,'#ffd86b',1);catchGold();return}
   if(wolf&&wolf.state==='walk'){const ws=wolfS(),r=Math.max(52,38*ws);if(Math.abs(px-wolf.x)<r&&Math.abs(py-(wolf.y-16*ws))<r){rip(px,py,'#ff6a5e',1);hitWolf();return}}
@@ -524,6 +549,9 @@ function hud(){
 $('mute').onclick=()=>{meta.muted=!meta.muted;$('mute').textContent=meta.muted?'🔇':'🔈';save()};$('mute').textContent=meta.muted?'🔇':'🔈';
 $('reset').onclick=()=>$('modal').classList.add('on');$('mNo').onclick=()=>$('modal').classList.remove('on');
 $('mYes').onclick=()=>{$('modal').classList.remove('on');newNight()};
+$('mAll').onclick=()=>{$('modal').classList.remove('on');$('modal2').classList.add('on')};
+$('m2No').onclick=()=>$('modal2').classList.remove('on');
+$('m2Yes').onclick=()=>{$('modal2').classList.remove('on');$('over').classList.remove('on');const m=meta.muted;try{localStorage.removeItem('sheep-count-v1')}catch(e){}meta=META0();meta.muted=m;newNight();tab='u';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='u'));renderList();lastSig='';$('hint').style.display='';showTitle()};
 function newNight(){freshRun();sheep=[];Q=[];laneNext=[];wolf=null;gold=null;buff={frenzy:0,whistle:0,fleece:0};collies=[];shep={t:4,anim:0};collieT=8;ripples=[];wd={cd:0,howl:0};ended=false;combo=0;spawnAcc=0;autoAcc=0;nextGold=rnd(20,35);nextWolf=rnd(80,120);syncLanes();renderList();lastSig='';save()}
 
 /* ---------- 엔딩 ---------- */
@@ -545,15 +573,21 @@ field.addEventListener('pointerdown',e=>{const r=field.getBoundingClientRect();t
 addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();tap(W/2,laneY(Math.floor(lanes()/2)))}});
 if(run.count>0)$('hint').style.display='none';
 syncLanes();renderList();lastSig=sig();
-if(run.count>=GOAL){ended=true;setTimeout(ending,300)}
-let last=performance.now(),saveT=0;
-function loop(now){let dt=Math.min(.1,(now-last)/1000)*SPEED;last=now;
+let last=performance.now(),saveT=0,paused=true;
+function showTitle(){paused=true;const has=run.count>0||meta.runs>0;
+  $('tBtns').innerHTML=has?'<button class="tbtn" id="tGo">이어서 세기</button><button class="tbtn alt" id="tNew">이번 밤 처음부터</button>':'<button class="tbtn" id="tGo">눈 감기</button>';
+  $('tInfo').textContent=has?`${meta.runs+1}번째 밤 · 양 ${Math.floor(run.count).toLocaleString('ko-KR')}마리 세는 중`+(meta.best?` · 최고 기록 ${clk(meta.best)}`:''):'화면을 톡 하면 양이 울타리를 넘어요';
+  $('title').classList.remove('off');
+  $('tGo').onclick=start;if($('tNew'))$('tNew').onclick=()=>{newNight();start()}}
+function start(){audio();$('title').classList.add('off');paused=false;last=performance.now();if(run.count>=GOAL&&!ended){ended=true;setTimeout(ending,300)}}
+showTitle();
+function loop(now){let dt=Math.min(.1,(now-last)/1000)*SPEED;last=now;if(paused)dt=0;
   const steps=Math.ceil(dt/0.05);for(let i=0;i<steps;i++)update(dt/steps);
   render();uiT+=dt;if(uiT>.12){uiT=0;hud()}saveT+=dt;if(saveT>5){saveT=0;save()}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-Object.defineProperty(window,"__shepAnim",{get:()=>shep.anim});Object.defineProperty(window,"__wolfOn",{get:()=>!!(wolf&&wolf.state==="walk")});window.__g={wdReady:()=>wdReady(),startHowl:()=>startHowl(),get wd(){return wd},get collies(){return collies},get Z(){return Z},laneCap,get Q(){return Q},get run(){return run},get meta(){return meta},buy,tap,UPG,cost,lanes,laneY,ready,newNight};
+Object.defineProperty(window,"__shepAnim",{get:()=>shep.anim});Object.defineProperty(window,"__wolfOn",{get:()=>!!(wolf&&wolf.state==="walk")});window.__g={start:()=>start(),wdReady:()=>wdReady(),startHowl:()=>startHowl(),get wd(){return wd},get collies(){return collies},get Z(){return Z},laneCap,get Q(){return Q},get run(){return run},get meta(){return meta},buy,tap,UPG,cost,lanes,laneY,ready,newNight};
 }
 </script>
 </body>
