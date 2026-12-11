@@ -123,6 +123,7 @@ const IC={
  lane:'<svg viewBox="0 0 32 32"><g fill="#c89b6d"><rect x="4" y="8" width="4" height="20" rx="1"/><rect x="14" y="8" width="4" height="20" rx="1"/><rect x="24" y="8" width="4" height="20" rx="1"/></g><g fill="#a77b50"><rect x="2" y="12" width="28" height="3" rx="1"/><rect x="2" y="20" width="28" height="3" rx="1"/></g></svg>',
  spring:'<svg viewBox="0 0 32 32"><path d="M8 26h16M10 22l12-3-12-3 12-3-12-3 12-3" stroke="#9fd4ff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  collie:'<svg viewBox="0 0 32 32"><ellipse cx="14" cy="20" rx="10" ry="6" fill="#23242f"/><ellipse cx="20" cy="20" rx="4" ry="5" fill="#f4f4f8"/><circle cx="23" cy="12" r="6" fill="#23242f"/><path d="M23 7v10" stroke="#f4f4f8" stroke-width="2.4"/><ellipse cx="28" cy="14" rx="3.5" ry="2.4" fill="#f4f4f8"/><path d="M18 9l-1-4 4 2zM28 9l1-4-4 2z" fill="#23242f"/><circle cx="25.5" cy="11" r="1.1" fill="#fff"/><path d="M8 25v4M13 25v4M18 25v4M5 18q-4-1-4-6" stroke="#23242f" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M1.5 13l-.5-2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>',
+ wdog:'<svg viewBox="0 0 32 32"><path d="M6 30q-2-12 6-16l3-9 3 6q6 1 8-5l1 7q-2 6-7 7l2 10z" fill="#8b909f"/><path d="M18 11q6 1 8-5l1 7q-2 6-7 7z" fill="#e9ebf2"/><path d="M12 20q2 6 1 10h5l-2-10z" fill="#e9ebf2"/><path d="M27 3q2-1 3 1M28 7q2 0 3 2" stroke="#ffe9a8" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="18" cy="9" r="1.2" fill="#111"/></svg>',
  shep:'<svg viewBox="0 0 32 32"><ellipse cx="15" cy="21" rx="9" ry="6" fill="#d9a066"/><circle cx="23" cy="13" r="6" fill="#d9a066"/><path d="M19 9l-2-5 5 3zM27 9l2-5-5 3z" fill="#8a5a2b"/><circle cx="25" cy="12" r="1.3" fill="#222"/><circle cx="28" cy="15" r="1.5" fill="#222"/><path d="M8 26v3M13 26v3M18 26v3M6 19q-4-3-3-7" stroke="#8a5a2b" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>',
  wool:'<svg viewBox="0 0 32 32"><g fill="#fff"><circle cx="10" cy="17" r="6"/><circle cx="17" cy="13" r="7"/><circle cx="23" cy="18" r="6"/><circle cx="15" cy="21" r="6"/></g><text x="22" y="10" font-size="9" fill="#ffe9a8" font-family="sans-serif">z</text></svg>',
  meadow:'<svg viewBox="0 0 32 32"><path d="M2 26h28" stroke="#6fcf87" stroke-width="3" stroke-linecap="round"/><path d="M6 26q0-8 3-12M11 26q0-10-2-15M17 26q0-9 4-13M23 26q1-7-1-11M27 26q0-6 2-9" stroke="#e8d27a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
@@ -145,9 +146,10 @@ const UPG=[
  {id:'spring',at:10,ic:'spring',name:'스프링 발굽',base:15,mul:1.55,max:12,desc:()=>`점프 ${jumpDur(0).toFixed(2)} → ${jumpDur(1).toFixed(2)}초 · 걷는 속도 ×${mvSpd(0).toFixed(1)} → ×${mvSpd(1).toFixed(1)}`},
  {id:'wool',at:25,ic:'wool',name:'폭신한 양털',base:20,mul:1.5,max:50,desc:()=>`양 한 마리당 졸음 ${f1(zzzBase(0))} → ${f1(zzzBase(1))}`},
  {id:'lane',at:50,ic:'lane',name:'울타리 넓히기',base:40,mul:1.85,max:14,desc:()=>`울타리 ${lanes()} → ${Math.min(15,lanes()+1)}줄 (클로버 효과도 줄 수만큼 늘어요)`},
- {id:'shep',at:120,ic:'shep',name:'셰퍼드',base:60,mul:1.36,max:30,desc:()=>`"멍멍!" 짖으면 줄마다 맨 앞 양이 한꺼번에 넘어가요. 짖는 간격 ${shepLv()?barkGap(0).toFixed(1)+'초':'없음'} → ${barkGap(1).toFixed(1)}초`},
- {id:'collie',at:250,ic:'collie',name:'보더콜리',base:45,mul:1.38,max:30,desc:()=>`양 떼 ${flock(0)} → ${flock(1)}마리를 약 ${Math.round(collieGap(1))}초마다 몰고 와요`},
- {id:'bell',at:500,ic:'bell',name:'황금 방울',base:150,mul:2.4,max:6,desc:()=>`꿈양이 더 자주, 더 오래 (약 ${Math.round(goldenGap(0))} → ${Math.round(goldenGap(1))}초마다)`}
+ {id:'shep',at:120,ic:'shep',name:'셰퍼드',base:40,mul:1.27,max:30,desc:()=>`"멍멍!" 짖으면 줄마다 맨 앞 양이 한꺼번에 넘어가요. 짖는 간격 ${u('shep')?barkGap(0).toFixed(2)+'초':'없음'} → ${barkGap(1).toFixed(2)}초`},
+ {id:'collie',at:250,ic:'collie',name:'보더콜리',base:45,mul:1.4,max:20,desc:()=>`양 떼를 몰고 와서 화면의 대기열을 꽉 채워요. 간격 ${u('collie')?Math.round(collieGap(0))+'초':'없음'} → ${Math.round(collieGap(1))}초`},
+ {id:'bell',at:500,ic:'bell',name:'황금 방울',base:150,mul:2.4,max:6,desc:()=>`꿈양이 더 자주, 더 오래 (약 ${Math.round(goldenGap(0))} → ${Math.round(goldenGap(1))}초마다)`},
+ {id:'wdog',at:1500,ic:'wdog',name:'늑대개',base:2500,mul:1.7,max:10,desc:()=>`가끔 5초 동안 "아우우우~" 울부짖어요. 그동안 울타리에 도착하는 양은 쉬지 않고 넘어가요. 간격 ${u('wdog')?Math.round(howlGap(0))+'초':'없음'} → ${Math.round(howlGap(1))}초`},
 ];
 /* ---------- 꿈의 선물 (회차 특수 업그레이드) ---------- */
 const SPC=[
@@ -193,12 +195,14 @@ const arrival=(d=0)=>perLane(d)*lanes()*(buff.frenzy>0?6:1);
 const mvSpd=(d=0)=>1+0.1*(u('spring')+d);
 const jumpDur=(d=0)=>Math.max(0.22,1.1*Math.pow(0.87,u('spring')+d));
 const laneCd=()=>jumpDur()*0.45;
-const shepLv=(d=0)=>Math.max(u('shep')+d,buff.whistle>0?3:0);
-const barkGap=(d=0)=>{const l=shepLv(d);return l>0?Math.max(0.3/(buff.whistle>0?3:1),3.5*Math.pow(0.3/3.5,(Math.min(l,30)-1)/29)/(buff.whistle>0?3:1)):0};
+const shepLv=(d=0)=>u('shep')+d;
+const WH=()=>buff.whistle>0?3:1;
+const hasDog=()=>u('shep')+u('collie')+u('wdog')>0;
+const barkGap=(d=0)=>{const l=shepLv(d);return l>0?3.5*Math.pow(0.25/3.5,(Math.min(l,30)-1)/29)/WH():0};
 const collieLv=(d=0)=>u('collie')+d;
-const collieGap=(d=0)=>{const l=collieLv(d);return Math.max(5,35*Math.pow(0.9,l-1))/(buff.whistle>0?4:1)};
-const flock=(d=0)=>5+2*collieLv(d);
-const collieRate=()=>collieLv()>0?flock()/collieGap():0;
+const collieGap=(d=0)=>{const l=collieLv(d);return l>0?40*Math.pow(6/40,(Math.min(l,20)-1)/19)/WH():0};
+const howlGap=(d=0)=>{const l=u('wdog')+d;return l>0?45*Math.pow(15/45,(Math.min(l,10)-1)/9)/WH():0};
+const HOWL=5;
 const zzzBase=(d=0)=>(1+u('wool')+d)*(1+0.5*s('milk'));
 const patience=()=>14;
 function laneCap(i){const sc=laneS(laneY(i));return Math.max(1,Math.min(14,Math.floor((fenceX()-56*sc)/(32*sc))+1))}
@@ -223,7 +227,7 @@ const laneS=y=>K*Z*(0.82+0.3*(y-gTop())/(gBot()-gTop()));
 const stars=Array.from({length:110},()=>({x:Math.random(),y:Math.random()*0.5,r:rnd(0.5,1.8),p:Math.random()*6,th:Math.random()}));
 let sheep=[],Q=[],laneNext=[],floaters=[],parts=[],gold=null,wolf=null;
 let buff={frenzy:0,whistle:0,fleece:0};
-let collies=[],shep={t:4,anim:0},collieT=8,ripples=[];
+let collies=[],shep={t:4,anim:0},collieT=8,ripples=[],wd={t:6,howl:0};
 const BARK=.6;
 let spawnAcc=0,autoAcc=0,rr=0,nextGold=rnd(20,35),nextWolf=rnd(80,120),combo=0,lastTap=-9,tapMult=1,clock=0,ended=false,lastFull=-9;
 function syncLanes(){const n=lanes();while(Q.length<n){Q.push([]);laneNext.push(0)}}
@@ -237,9 +241,9 @@ const PENTA=[392,440,523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567
 /* ---------- 게임 로직 ---------- */
 function toast(msg,ms=2200){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms)}
 function floater(x,y,text,col='#fff',size=15){floaters.push({x,y,text,col,size,t:0})}
-function spawnSheep(x0,hurry){
+function spawnSheep(x0,hurry,lane){
   syncLanes();const n=lanes();let best=-1,bl=1e9;
-  for(let i=0;i<n;i++){const c=laneCap(i),r=Q[i].length/c;if(Q[i].length<c&&(r<bl||(r===bl&&Math.random()<.5))){bl=r;best=i}}
+  if(lane!=null)best=lane;else for(let i=0;i<n;i++){const c=laneCap(i),r=Q[i].length/c;if(Q[i].length<c&&(r<bl||(r===bl&&Math.random()<.5))){bl=r;best=i}}
   if(best<0){run.lost++;return null}
   const sc=laneS(laneY(best));
   const sp={lane:best,x:x0!=null?x0:-24*sc-rnd(0,30),state:'q',t:0,wait:0,ph:Math.random()*6,spd:rnd(70,95),hurry:hurry||0,tint:Math.random()<.08?'#3b3b48':null};
@@ -253,10 +257,12 @@ function bark(){
 }
 function shepPos(){const n=lanes(),y=laneY(n-1),sc=laneS(y);return{x:fenceX()+34*sc,y:Math.min(H-4,y+16*sc),sc}}
 function rip(x,y,col,spark){ripples.push({x,y,t:0,col});if(spark)for(let i=0;i<7;i++){const a=Math.random()*7,v=rnd(60,140);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,life:rnd(.35,.6),c:col})}}
-function herd(){const n=flock(),sc=laneS(laneY(lanes()-1));let minx=0,c=0;
-  for(let k=0;k<n;k++){const sp=spawnSheep(-30*sc-k*14*sc-rnd(0,10),3.5);if(sp){c++;minx=Math.min(minx,sp.x)}}
+function herd(){const sc=laneS(laneY(lanes()-1));let minx=0,c=0;
+  for(let i=0;i<lanes();i++){const si=laneS(laneY(i)),free=laneCap(i)-Q[i].length;for(let k=0;k<free&&c<260;k++){const sp=spawnSheep(-26*si-k*24*si-rnd(0,8),4,i);c++;minx=Math.min(minx,sp.x)}}
   if(!c)return;const y=laneY(lanes()-1)+16*sc;
-  collies.push({x:minx-40*sc,y:Math.min(H-4,y),t:0,state:'in',ph:0});floater(W*.22,gTop()-6,`보더콜리가 양 ${c}마리를 몰고 왔어요`,'#cfe8ff',14)}
+  collies.push({x:minx-40*sc,y:Math.min(H-4,y),t:0,state:'in',ph:0});floater(W*.3,gTop()-6,`보더콜리가 양 ${c}마리를 몰고 왔어요!`,'#cfe8ff',17);tone(700,.12,.04,'triangle');tone(940,.18,.04,'triangle',.1)}
+function howlSound(){if(!AC||meta.muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),v=AC.createOscillator(),vg=AC.createGain();o.type='sine';v.frequency.value=6;vg.gain.value=9;v.connect(vg).connect(o.frequency);o.frequency.setValueAtTime(300,t);o.frequency.linearRampToValueAtTime(560,t+.6);o.frequency.linearRampToValueAtTime(520,t+1.4);o.frequency.linearRampToValueAtTime(360,t+2.2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.setValueAtTime(.05,t+1.6);g.gain.exponentialRampToValueAtTime(.0001,t+2.3);o.connect(g).connect(AC.destination);o.start(t);v.start(t);o.stop(t+2.4);v.stop(t+2.4)}
+function wdPos(){const y=laneY(0),sc=laneS(y);return{x:fenceX()+70*sc,y:y-6*sc,sc}}
 function ready(i){const q=Q[i];return q&&q.length&&q[0].state==='q'&&q[0].still&&clock>=laneNext[i]}
 function jumpAny(py,src){
   const n=lanes();let pick=-1;
@@ -295,11 +301,11 @@ function tap(px,py){
 function catchGold(){
   const g=gold;gold=null;run.golds++;
   for(let i=0;i<24;i++)parts.push({x:g.x,y:g.y,vx:rnd(-120,120),vy:rnd(-140,60),t:0,life:rnd(.6,1.2),c:'#ffe9a8'});
-  const opts=['frenzy','nap','whistle','fleece'];const e=opts[Math.floor(Math.random()*opts.length)];
+  const opts=hasDog()?['frenzy','nap','whistle','fleece']:['frenzy','nap','fleece'];const e=opts[Math.floor(Math.random()*opts.length)];
   if(e==='frenzy'){buff.frenzy=buffLen(15);toast('꿈의 행렬! 양이 6배로 몰려와요')}
-  if(e==='whistle'){buff.whistle=buffLen(15);toast('양치기의 휘파람! 개들이 4배로 신났어요')}
+  if(e==='whistle'){buff.whistle=buffLen(15);toast('양치기의 휘파람! 개들이 3배로 신났어요')}
   if(e==='fleece'){buff.fleece=buffLen(20);toast('황금 양털! 졸음 3배')}
-  if(e==='nap'){const v=Math.max(80,zzzBase()*(arrival()+collieRate())*60);run.zzz+=v;toast(`단잠 한 조각! 졸음 +${fmt(v)}`)}
+  if(e==='nap'){const v=Math.max(80,zzzBase()*arrival()*60);run.zzz+=v;toast(`단잠 한 조각! 졸음 +${fmt(v)}`)}
   [784,988,1175,1568].forEach((f,i)=>tone(f,.5,.04,'sine',i*.08));
 }
 function hitWolf(){
@@ -315,7 +321,11 @@ function update(dt){
     run.time+=dt;
     spawnAcc+=arrival()*dt;let g=0;while(spawnAcc>=1&&g++<40){spawnAcc--;spawnSheep()}
     if(shepLv()>0){shep.t-=dt;if(shep.t<=0){shep.t=barkGap()*rnd(.9,1.1);bark()}}
-    if(collieLv()>0){collieT-=dt;if(collieT<=0){collieT=collieGap()*rnd(.85,1.15);herd()}}
+    if(collieLv()>0){collieT-=dt;if(collieT<=0){collieT=collieGap()*rnd(.9,1.1);herd()}}
+    if(u('wdog')>0){if(wd.howl>0){const h0=wd.howl;wd.howl-=dt;if(h0>2.5&&wd.howl<=2.5)howlSound();
+        for(let i=0;i<Q.length&&i<lanes();i++){const q=Q[i];if(q.length&&q[0].still&&q[0].state==='q'){const sp=q.shift();sp.state='jump';sp.t=0;sp.x0=sp.x;sp.du=76;sp.D=jumpDur();countSheep(sp,'bark');laneNext[i]=clock+laneCd()}}
+        for(const sp of sheep)if(sp.state==='q'&&!sp.still)sp.hurry=Math.max(sp.hurry,.2)}
+      else{wd.t-=dt;if(wd.t<=0){wd.t=howlGap()*rnd(.9,1.1);wd.howl=HOWL;howlSound();toast('늑대개가 울부짖어요! 5초 동안 양들이 쉬지 않고 넘어가요',2600)}}}
     nextGold-=dt;if(nextGold<=0&&!gold){nextGold=goldenGap()*rnd(.7,1.3);gold={x:-30,y:H*rnd(.12,.36),t:0,life:10+2*s('star'),vx:Math.max(50,(W+60)/(10+2*s('star')))}}
     if(run.count>=1000&&s('mask')<2){nextWolf-=dt;if(nextWolf<=0&&!wolf){nextWolf=rnd(80,130)*(1+s('mask'));const l=Math.floor(Math.random()*lanes());wolf={lane:l,x:-50,y:0,hits:0,state:'walk',shake:0};toast('늑대 출몰! 빨간 표시를 세 번 톡톡톡!',3000);tone(150,.4,.05,'sawtooth');tone(120,.5,.05,'sawtooth',.2)}}
   }
@@ -379,7 +389,7 @@ function drawSheep(x,y,sc,o){
 const wolfS=()=>wolf?Math.max(laneS(wolf.y||laneY(wolf.lane))*1.25,K*0.95):K;
 function drawDog(x,y,sc,o){
   const c=ctx;c.save();c.translate(x,y);c.scale(o.flip?-sc:sc,sc);
-  const collie=o.type==='collie',dk=collie?'#23242f':'#c98b4a',lt=collie?'#f4f4f8':'#2a2220',ph=o.ph||0;
+  const collie=o.type==='collie',wdg=o.type==='wdog',dk=collie?'#23242f':wdg?'#8b909f':'#c98b4a',lt=collie?'#f4f4f8':wdg?'#e9ebf2':'#2a2220',sn=collie||wdg?lt:'#2a2220',er=collie?dk:wdg?'#5d6170':'#3a2c22',ph=o.ph||0;
   c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(0,0,17,4,0,0,7);c.fill();
   c.lineCap='round';
   if(o.sit){
@@ -387,7 +397,7 @@ function drawDog(x,y,sc,o){
     c.fillStyle=dk;c.beginPath();c.ellipse(-2,-12,11,10,-.5,0,7);c.fill();c.beginPath();c.ellipse(-6,-4,9,5,0,0,7);c.fill();
     c.fillStyle=lt;c.beginPath();c.ellipse(-4,-16,7,6,-.5,0,7);c.fill();
     c.strokeStyle=dk;c.lineWidth=3.6;c.beginPath();c.moveTo(6,-14);c.lineTo(7,0);c.moveTo(10,-14);c.lineTo(11,0);c.stroke();
-    c.translate(10,-24-(o.bark?3:0));c.rotate(o.bark?-.25:0);
+    c.translate(10,-24-(o.bark?3:0)-(o.howl?2:0));c.rotate(o.howl?-.95:o.bark?-.25:0);
   }else{
     c.strokeStyle=dk;c.lineWidth=3.4;c.beginPath();
     for(const lx of[-9,-4,6,11]){c.moveTo(lx,-8);c.lineTo(lx+Math.sin(ph+(lx>0?0:3))*4,0)}c.stroke();
@@ -398,11 +408,11 @@ function drawDog(x,y,sc,o){
     c.translate(15,-20);
   }
   c.fillStyle=dk;c.beginPath();c.arc(0,0,6.5,0,7);c.fill();
-  c.fillStyle=collie?lt:'#2a2220';c.beginPath();c.ellipse(6,2,5,3.2,0,0,7);c.fill();
+  c.fillStyle=sn;c.beginPath();c.ellipse(6,2,5,3.2,0,0,7);c.fill();
   if(collie){c.fillStyle=lt;c.fillRect(-1,-6,2.5,8)}
-  if(o.bark){c.fillStyle='#7a2a2a';c.beginPath();c.ellipse(6,5.5,3.5,1.8,.2,0,7);c.fill()}
+  if(o.bark||o.howl){c.fillStyle='#7a2a2a';c.beginPath();c.ellipse(6,5.5,3.5,1.8,.2,0,7);c.fill()}
   c.fillStyle='#111';c.beginPath();c.arc(10.5,1.4,1.6,0,7);c.fill();
-  c.fillStyle=collie?dk:'#3a2c22';
+  c.fillStyle=er;
   if(collie){c.beginPath();c.moveTo(-5,-3);c.lineTo(-4,-10);c.lineTo(0,-5);c.fill();c.beginPath();c.moveTo(1,-5);c.lineTo(4,-10);c.lineTo(5,-4);c.fill()}
   else{c.beginPath();c.moveTo(-5,-3);c.lineTo(-4,-13);c.lineTo(0,-5);c.fill();c.beginPath();c.moveTo(0,-5);c.lineTo(3,-14);c.lineTo(5,-4);c.fill()}
   c.fillStyle='#fff';c.beginPath();c.arc(3,-1.5,1.5,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(3.4,-1.5,.8,0,7);c.fill();
@@ -426,10 +436,17 @@ function render(){
   if(wolf)items.push({y:wolf.y+.1,k:1,o:wolf});
   for(const d of collies)items.push({y:d.y,k:3,o:d});
   if(shepLv()>0){const sp=shepPos();items.push({y:sp.y,k:4,o:sp})}
+  if(u('wdog')>0){const wp=wdPos();items.push({y:wp.y,k:5,o:wp})}
   for(let i=0;i<n;i++)items.push({y:laneY(i)+.05,k:2,i});
   items.sort((a,b)=>a.y-b.y);
   for(const it of items){
     if(it.k===3){const d=it.o;drawDog(d.x,d.y,laneS(laneY(lanes()-1))*1.05,{type:'collie',ph:d.ph,flip:d.state==='out'});continue}
+    if(it.k===5){const wp=it.o,ds=wp.sc*1.25,hw=wd.howl>0;
+      if(hw){const pr=(HOWL-wd.howl);for(let k=0;k<4;k++){const q=((pr*.7+k*.25)%1);c.strokeStyle=`rgba(200,215,255,${.6*(1-q)})`;c.lineWidth=Math.max(2,2.5*ds);c.beginPath();
+          for(let a=0;a<=20;a++){const an=Math.PI*1.15+a/20*Math.PI*.7,r=(10+q*70)*ds+Math.sin(a*1.4+clock*10)*2*ds;const X=wp.x+6*ds+Math.cos(an)*r,Y=wp.y-34*ds+Math.sin(an)*r;a?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke()}}
+      drawDog(wp.x,wp.y,ds,{type:'wdog',sit:1,howl:hw,flip:1});
+      if(hw){const fs=Math.max(16,14*ds),txt='아우'+'우'.repeat(1+Math.floor((HOWL-wd.howl)*3)%6)+'~',bx=wp.x+4*ds,by=wp.y-70*ds-fs;c.font=`${fs}px Jua,sans-serif`;const tw=c.measureText(txt).width+fs;
+        c.fillStyle='rgba(230,236,255,.95)';c.beginPath();c.roundRect(bx-tw/2,by-fs*.85,tw,fs*1.6,fs*.7);c.fill();c.fillStyle='#3a3f66';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,bx,by);c.textBaseline='alphabetic'}continue}
     if(it.k===4){const sp=it.o,ds=sp.sc*1.15,pr=shep.anim>0?1-shep.anim/(shep.len||BARK):1,hop=shep.anim>0?Math.sin(Math.PI*Math.min(1,pr*2))*12*ds:0;
       if(shep.anim>0){const R0=(20+pr*160)*ds;c.strokeStyle=`rgba(255,217,160,${.55*(1-pr)})`;c.lineWidth=3;c.beginPath();c.ellipse(sp.x,sp.y,R0,R0*.3,0,0,7);c.stroke()}
       drawDog(sp.x,sp.y-hop,ds,{type:'shep',sit:1,bark:shep.anim>0,flip:1});
@@ -462,6 +479,7 @@ function render(){
   c.textAlign='center';
   for(const f of floaters){c.globalAlpha=1-f.t/1.2;c.fillStyle=f.col;c.font=`${f.size*K}px Jua,sans-serif`;c.fillText(f.text,f.x,f.y-f.t*36)}c.globalAlpha=1;
   if(combo>=5){c.fillStyle='#ffe9a8';c.font=`${(18+Math.min(combo,40)*.3)*K}px Jua,sans-serif`;c.textAlign='right';c.fillText(`리듬 ${combo} 콤보 ×${tapMult.toFixed(2)}`,W-14,gTop()-12)}
+  if(wd.howl>0){c.fillStyle=`rgba(150,170,255,${.07+.04*Math.sin(clock*5)})`;c.fillRect(0,0,W,H)}
   if(wolf&&wolf.state==='walk'){const a=.18+.12*Math.sin(clock*6);const v=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);v.addColorStop(0,'rgba(255,60,50,0)');v.addColorStop(1,`rgba(255,60,50,${a})`);c.fillStyle=v;c.fillRect(0,0,W,H)}
   if(p>.55){const v=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(3,5,26,0)');v.addColorStop(1,`rgba(3,5,26,${(p-.55)*1.6})`);c.fillStyle=v;c.fillRect(0,0,W,H)}
 }
@@ -488,16 +506,16 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 function hud(){
   $('count').textContent=Math.floor(run.count).toLocaleString('ko-KR');$('bar').style.width=(run.count/GOAL*100)+'%';
   $('zzz').textContent='💤 '+fmt(run.zzz);$('stage').textContent=stage(run.count/GOAL);
-  $('rates').textContent=`🐑 ${f1(arrival()+collieRate())}/초`+(shepLv()>0?` · 멍멍 ${f1(barkGap())}초마다`:'');
+  $('rates').textContent=`🐑 ${f1(arrival())}/초`+(shepLv()>0?` · 멍멍 ${f1(barkGap())}초마다`:'');
   $('time').textContent='⏱ '+clk(run.time)+(meta.best?` · 최고 ${clk(meta.best)}`:'');
-  const B=[];if(buff.frenzy>0)B.push(`꿈의 행렬 ${Math.ceil(buff.frenzy)}초`);if(buff.whistle>0)B.push(`휘파람 ${Math.ceil(buff.whistle)}초`);if(buff.fleece>0)B.push(`황금 양털 ${Math.ceil(buff.fleece)}초`);if(wolf&&wolf.state==='walk')B.push(`🐺 늑대! 남은 톡 ${3-wolf.hits}`);
+  const B=[];if(buff.frenzy>0)B.push(`꿈의 행렬 ${Math.ceil(buff.frenzy)}초`);if(buff.whistle>0)B.push(`휘파람 ${Math.ceil(buff.whistle)}초`);if(wd.howl>0)B.push(`아우우~ ${Math.ceil(wd.howl)}초`);if(buff.fleece>0)B.push(`황금 양털 ${Math.ceil(buff.fleece)}초`);if(wolf&&wolf.state==='walk')B.push(`🐺 늑대! 남은 톡 ${3-wolf.hits}`);
   const bh=B.map(b=>`<span class="buff">${b}</span>`).join('');if($('buffs').innerHTML!==bh)$('buffs').innerHTML=bh;
   const sg=sig();if(sg!==lastSig){lastSig=sg;renderList()}
 }
 $('mute').onclick=()=>{meta.muted=!meta.muted;$('mute').textContent=meta.muted?'🔇':'🔈';save()};$('mute').textContent=meta.muted?'🔇':'🔈';
 $('reset').onclick=()=>$('modal').classList.add('on');$('mNo').onclick=()=>$('modal').classList.remove('on');
 $('mYes').onclick=()=>{$('modal').classList.remove('on');newNight()};
-function newNight(){freshRun();sheep=[];Q=[];laneNext=[];wolf=null;gold=null;buff={frenzy:0,whistle:0,fleece:0};collies=[];shep={t:4,anim:0};collieT=8;ripples=[];ended=false;combo=0;spawnAcc=0;autoAcc=0;nextGold=rnd(20,35);nextWolf=rnd(80,120);syncLanes();renderList();lastSig='';save()}
+function newNight(){freshRun();sheep=[];Q=[];laneNext=[];wolf=null;gold=null;buff={frenzy:0,whistle:0,fleece:0};collies=[];shep={t:4,anim:0};collieT=8;ripples=[];wd={t:6,howl:0};ended=false;combo=0;spawnAcc=0;autoAcc=0;nextGold=rnd(20,35);nextWolf=rnd(80,120);syncLanes();renderList();lastSig='';save()}
 
 /* ---------- 엔딩 ---------- */
 function ending(){
@@ -526,7 +544,7 @@ function loop(now){let dt=Math.min(.1,(now-last)/1000)*SPEED;last=now;
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-Object.defineProperty(window,"__shepAnim",{get:()=>shep.anim});Object.defineProperty(window,"__wolfOn",{get:()=>!!(wolf&&wolf.state==="walk")});window.__g={get collies(){return collies},get Z(){return Z},laneCap,get Q(){return Q},get run(){return run},get meta(){return meta},buy,tap,UPG,cost,lanes,laneY,ready,newNight};
+Object.defineProperty(window,"__shepAnim",{get:()=>shep.anim});Object.defineProperty(window,"__wolfOn",{get:()=>!!(wolf&&wolf.state==="walk")});window.__g={get wd(){return wd},get collies(){return collies},get Z(){return Z},laneCap,get Q(){return Q},get run(){return run},get meta(){return meta},buy,tap,UPG,cost,lanes,laneY,ready,newNight};
 }
 </script>
 </body>
