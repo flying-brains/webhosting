@@ -141,20 +141,19 @@ const IC={
 
 /* ---------- 업그레이드 ---------- */
 const UPG=[
- {id:'clover',ic:'clover',name:'클로버 밭',base:10,mul:1.32,max:30,desc:()=>`양이 찾아오는 빈도 ${f1(arrival(0))} → ${f1(arrival(1))}마리/초`},
- {id:'lane',ic:'lane',name:'울타리 넓히기',base:40,mul:2.45,max:9,desc:()=>`울타리 ${lanes()} → ${Math.min(10,lanes()+1)}줄 (넓힐수록 시야가 멀어져요)`},
- {id:'spring',ic:'spring',name:'스프링 발굽',base:15,mul:1.55,max:12,desc:()=>`점프 시간 ${jumpDur(0).toFixed(2)} → ${jumpDur(1).toFixed(2)}초`},
- {id:'collie',ic:'collie',name:'보더콜리',base:45,mul:1.38,max:30,desc:()=>`양 떼 ${flock(0)} → ${flock(1)}마리를 약 ${Math.round(collieGap(1))}초마다 몰고 와요`},
- {id:'shep',ic:'shep',name:'셰퍼드',base:60,mul:1.36,max:30,desc:()=>`"멍멍!" 짖으면 줄마다 맨 앞 양이 한꺼번에 넘어가요. 짖는 간격 ${shepLv()?barkGap(0).toFixed(1)+'초':'없음'} → ${barkGap(1).toFixed(1)}초`},
- {id:'wool',ic:'wool',name:'폭신한 양털',base:20,mul:1.5,max:50,desc:()=>`양 한 마리당 졸음 ${f1(zzzBase(0))} → ${f1(zzzBase(1))}`},
- {id:'meadow',ic:'meadow',name:'넓은 목초지',base:30,mul:2.3,max:8,desc:()=>`줄마다 기다릴 자리 ${qCap(0)} → ${qCap(1)}칸, 인내심 +3초`+(qCap(1)>laneCap(0,1)?` (지금 시야엔 ${laneCap(0,1)}칸까지 보여요)`:'')},
- {id:'bell',ic:'bell',name:'황금 방울',base:150,mul:2.4,max:6,desc:()=>`꿈양이 더 자주, 더 오래 (약 ${Math.round(goldenGap(0))} → ${Math.round(goldenGap(1))}초마다)`}
+ {id:'clover',at:0,ic:'clover',name:'클로버 밭',base:10,mul:1.3,max:30,desc:()=>`울타리 한 줄마다 양 ${perLane(0).toFixed(2)} → ${perLane(1).toFixed(2)}마리/초 (×${lanes()}줄 = 총 ${f1(perLane(1)*lanes())}마리/초)`},
+ {id:'spring',at:10,ic:'spring',name:'스프링 발굽',base:15,mul:1.55,max:12,desc:()=>`점프 ${jumpDur(0).toFixed(2)} → ${jumpDur(1).toFixed(2)}초 · 걷는 속도 ×${mvSpd(0).toFixed(1)} → ×${mvSpd(1).toFixed(1)}`},
+ {id:'wool',at:25,ic:'wool',name:'폭신한 양털',base:20,mul:1.5,max:50,desc:()=>`양 한 마리당 졸음 ${f1(zzzBase(0))} → ${f1(zzzBase(1))}`},
+ {id:'lane',at:50,ic:'lane',name:'울타리 넓히기',base:40,mul:1.85,max:14,desc:()=>`울타리 ${lanes()} → ${Math.min(15,lanes()+1)}줄 (클로버 효과도 줄 수만큼 늘어요)`},
+ {id:'shep',at:120,ic:'shep',name:'셰퍼드',base:60,mul:1.36,max:30,desc:()=>`"멍멍!" 짖으면 줄마다 맨 앞 양이 한꺼번에 넘어가요. 짖는 간격 ${shepLv()?barkGap(0).toFixed(1)+'초':'없음'} → ${barkGap(1).toFixed(1)}초`},
+ {id:'collie',at:250,ic:'collie',name:'보더콜리',base:45,mul:1.38,max:30,desc:()=>`양 떼 ${flock(0)} → ${flock(1)}마리를 약 ${Math.round(collieGap(1))}초마다 몰고 와요`},
+ {id:'bell',at:500,ic:'bell',name:'황금 방울',base:150,mul:2.4,max:6,desc:()=>`꿈양이 더 자주, 더 오래 (약 ${Math.round(goldenGap(0))} → ${Math.round(goldenGap(1))}초마다)`}
 ];
 /* ---------- 꿈의 선물 (회차 특수 업그레이드) ---------- */
 const SPC=[
  {id:'milk',ic:'milk',name:'따뜻한 우유',d:l=>`모든 졸음 획득 +${50*l}%`},
- {id:'pillow',ic:'pillow',name:'양털 베개',d:l=>`울타리 ${l}줄 넓게 시작`,max:9},
- {id:'lullaby',ic:'note',name:'자장가',d:l=>`셰퍼드·보더콜리가 Lv ${2*l}만큼 먼저 와 있어요`},
+ {id:'pillow',ic:'pillow',name:'양털 베개',d:l=>`울타리 ${l}줄 넓게 시작`,max:14},
+ {id:'lullaby',ic:'note',name:'자장가',d:l=>`셰퍼드·보더콜리 Lv ${2*l}로 시작`},
  {id:'moon',ic:'moon',name:'달빛 클로버',d:l=>`양이 ${25*l}% 더 자주 찾아옴`},
  {id:'twin',ic:'twin',name:'쌍둥이 양',d:l=>`${Math.min(50,10*l)}% 확률로 양이 두 마리로 세어짐`,max:5},
  {id:'hand',ic:'hand',name:'능숙한 손',d:l=>`터치 한 번에 양 ${1+l}마리를 넘김`,max:5},
@@ -178,29 +177,32 @@ const DREAMS=[
 /* ---------- 상태 ---------- */
 let meta={S:{},runs:0,dreams:[],best:null,muted:false};
 let run;
+const unlocked=g=>run.count>=g.at||u(g.id)>0;
 const u=id=>run.U[id]||0, s=id=>meta.S[id]||0;
-function freshRun(){run={count:0,zzz:300*s('habit'),U:{},time:0,taps:0,lost:0,maxCombo:0,wolves:0,golds:0,ms:0}}
+function freshRun(){run={count:0,zzz:300*s('habit'),U:s('lullaby')?{shep:Math.min(30,2*s('lullaby')),collie:Math.min(30,2*s('lullaby'))}:{},time:0,taps:0,lost:0,maxCombo:0,wolves:0,golds:0,ms:0}}
 try{const d=JSON.parse(localStorage.getItem('sheep-count-v1')||'null');if(d){meta=Object.assign(meta,d.meta);run=d.run}}catch(e){}
 if(!run)freshRun();
+delete run.U.meadow;
 if(run.U.dog){run.U.shep=(run.U.shep||0)+run.U.dog;delete run.U.dog}
 function save(){try{localStorage.setItem('sheep-count-v1',JSON.stringify({meta,run}))}catch(e){}}
 
 /* ---------- 공식 ---------- */
-const lanes=(d=0)=>Math.min(10,1+u('lane')+d+s('pillow'));
-const arrival=(d=0)=>0.33*Math.pow(1.21,u('clover')+d)*(1+0.25*s('moon'))*(buff.frenzy>0?6:1);
+const lanes=(d=0)=>Math.min(15,1+u('lane')+d+s('pillow'));
+const perLane=(d=0)=>0.3*Math.pow(1.15,u('clover')+d)*(1+0.25*s('moon'));
+const arrival=(d=0)=>perLane(d)*lanes()*(buff.frenzy>0?6:1);
+const mvSpd=(d=0)=>1+0.1*(u('spring')+d);
 const jumpDur=(d=0)=>Math.max(0.22,1.1*Math.pow(0.87,u('spring')+d));
 const laneCd=()=>jumpDur()*0.45;
-const shepLv=(d=0)=>Math.max(u('shep')+d+2*s('lullaby'),buff.whistle>0?3:0);
-const barkGap=(d=0)=>{const l=shepLv(d);return l>0?Math.max(0.5,3.5*Math.pow(0.9,l-1))/(buff.whistle>0?3:1):0};
-const collieLv=(d=0)=>u('collie')+d+2*s('lullaby');
+const shepLv=(d=0)=>Math.max(u('shep')+d,buff.whistle>0?3:0);
+const barkGap=(d=0)=>{const l=shepLv(d);return l>0?Math.max(0.3/(buff.whistle>0?3:1),3.5*Math.pow(0.3/3.5,(Math.min(l,30)-1)/29)/(buff.whistle>0?3:1)):0};
+const collieLv=(d=0)=>u('collie')+d;
 const collieGap=(d=0)=>{const l=collieLv(d);return Math.max(5,35*Math.pow(0.9,l-1))/(buff.whistle>0?4:1)};
 const flock=(d=0)=>5+2*collieLv(d);
 const collieRate=()=>collieLv()>0?flock()/collieGap():0;
 const zzzBase=(d=0)=>(1+u('wool')+d)*(1+0.5*s('milk'));
-const qCap=(d=0)=>3+u('meadow')+d;
-const patience=()=>14+3*u('meadow');
-function laneCap(i,d=0){const sc=laneS(laneY(i)),avail=fenceX()-56*sc;return Math.max(1,Math.min(qCap(d),Math.floor(avail/(22*sc))+1))}
-function slotGap(i){const sc=laneS(laneY(i)),c=laneCap(i);return c<2?36*sc:Math.min(36*sc,(fenceX()-56*sc)/(c-1))}
+const patience=()=>14;
+function laneCap(i){const sc=laneS(laneY(i));return Math.max(1,Math.min(14,Math.floor((fenceX()-56*sc)/(32*sc))+1))}
+function slotGap(i){return 32*laneS(laneY(i))}
 const goldenGap=(d=0)=>80/(1+0.45*(u('bell')+d))/(1+0.5*s('star'));
 const buffLen=t=>t*(1+0.3*s('star'))*(1+0.1*u('bell'));
 const tapPower=()=>1+s('hand');
@@ -214,7 +216,7 @@ let W=0,H=0,K=1;
 function resize(){const r=field.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);K=clamp(Math.min(H/380,W/420),0.65,1.35)}
 const ro=new ResizeObserver(resize);ro.observe(field);resize();
 const gTop=()=>H*0.48, gBot=()=>H*0.93, fenceX=()=>W*0.6;
-const zoomT=()=>2.2/(1+0.3*(lanes()-1));let Z=zoomT();
+const zoomT=()=>2.2/(1+0.25*(lanes()-1));let Z=zoomT();
 function laneY(i){const n=lanes(),t=gTop()+30*K*Math.min(1,Z),b=gBot()-6*K;return n===1?(t+b)/2+20*K:t+i*(b-t)/(n-1)}
 const laneS=y=>K*Z*(0.82+0.3*(y-gTop())/(gBot()-gTop()));
 
@@ -238,7 +240,7 @@ function floater(x,y,text,col='#fff',size=15){floaters.push({x,y,text,col,size,t
 function spawnSheep(x0,hurry){
   syncLanes();const n=lanes();let best=-1,bl=1e9;
   for(let i=0;i<n;i++){const c=laneCap(i),r=Q[i].length/c;if(Q[i].length<c&&(r<bl||(r===bl&&Math.random()<.5))){bl=r;best=i}}
-  if(best<0){run.lost++;if(clock-lastFull>6){lastFull=clock;toast(run.count<200?'줄이 꽉 찼어요! 화면을 톡 해서 넘겨 주세요':'울타리 앞 줄이 꽉 찼어요. 울타리를 넓혀 보세요')}return null}
+  if(best<0){run.lost++;return null}
   const sc=laneS(laneY(best));
   const sp={lane:best,x:x0!=null?x0:-24*sc-rnd(0,30),state:'q',t:0,wait:0,ph:Math.random()*6,spd:rnd(70,95),hurry:hurry||0,tint:Math.random()<.08?'#3b3b48':null};
   sheep.push(sp);Q[best].push(sp);return sp;
@@ -271,6 +273,7 @@ function countSheep(sp,src){
   run.zzz+=g;
   const y=laneY(sp.lane)-60*laneS(laneY(sp.lane));
   if(src==='tap'||Math.random()<.35)floater(fenceX()+8,y,n===2?`${fmt(run.count)} 쌍둥이!`:fmt(run.count),n===2?'#ffe9a8':'#ffffffd0',src==='tap'?16:12);
+  for(const g of UPG)if(g.at>0&&run.count>=g.at&&run.count-n<g.at&&!u(g.id)){toast(`새 업그레이드: ${g.name}`,2600);tone(880,.3,.04,'triangle');tone(1320,.4,.04,'triangle',.12)}
   for(const m of [100,500,1000,2500,5000,7500,9000,9900])if(run.count>=m&&run.ms<m){run.ms=m;milestone(m)}
   if(run.count>=GOAL&&!ended){ended=true;setTimeout(ending,1800)}
 }
@@ -320,12 +323,12 @@ function update(dt){
   const fx=fenceX();
   for(let i=0;i<Q.length;i++){const q=Q[i],y=laneY(i),sc=laneS(y),gp=slotGap(i);for(let j=0;j<q.length;j++){const sp=q[j];const tx=fx-30*sc-j*gp;
     sp.hurry=Math.max(0,sp.hurry-dt);
-    if(sp.x<tx-.5){sp.x=Math.min(tx,sp.x+sp.spd*K*Math.max(.6,Z)*(sp.hurry>0?2.2:1)*dt);sp.still=false;sp.wait=0;sp.ph+=dt*10}else{sp.x=tx;sp.still=true;sp.wait+=dt}
+    if(sp.x<tx-.5){sp.x=Math.min(tx,sp.x+sp.spd*K*Math.max(.6,Z)*mvSpd()*(sp.hurry>0?2.2:1)*dt);sp.still=false;sp.wait=0;sp.ph+=dt*10}else{sp.x=tx;sp.still=true;sp.wait+=dt}
     if(sp.wait>patience()){q.splice(j,1);j--;sp.state='flee';run.lost++;floater(sp.x,y-40*sc,'졸려서 돌아갈래…','#a9b0d8',12)}}}
   for(const sp of sheep){
     if(sp.state==='jump'){sp.t+=dt;if(sp.t>0){const y=laneY(sp.lane),sc=laneS(y);sp.x=sp.x0+(sp.du*sc)*(sp.t/sp.D);if(sp.t>=sp.D){sp.state='leave'}}}
-    else if(sp.state==='leave'){sp.x+=150*K*Math.max(.6,Z)*dt;sp.ph+=dt*14}
-    else if(sp.state==='flee'){sp.x-=110*K*Math.max(.6,Z)*dt;sp.ph+=dt*14}
+    else if(sp.state==='leave'){sp.x+=150*K*Math.max(.6,Z)*mvSpd()*dt;sp.ph+=dt*14}
+    else if(sp.state==='flee'){sp.x-=110*K*Math.max(.6,Z)*mvSpd()*dt;sp.ph+=dt*14}
   }
   sheep=sheep.filter(sp=>!(sp.state==='leave'&&sp.x>W+40)&&!(sp.state==='flee'&&sp.x<-60));
   for(const d of collies){d.t+=dt;d.ph+=dt*16;if(d.state==='in'){d.x+=185*K*Math.max(.6,Z)*dt;if(d.t>2.4)d.state='out'}else d.x-=230*K*Math.max(.6,Z)*dt}
@@ -468,16 +471,16 @@ let tab='u',uiT=0,lastSig='';
 function stage(p){return p<.1?'말똥말똥':p<.3?'하품이 나와요':p<.55?'눈꺼풀이 무거워요':p<.8?'꾸벅꾸벅':p<.95?'비몽사몽':'스르르…'}
 function renderList(){
   const L=$('list');
-  if(tab==='u'){L.innerHTML=UPG.map(g=>{const lv=u(g.id),mx=lv>=g.max||(g.id==='lane'&&lanes()>=10),c=cost(g);
-    return `<div class="upg ${mx?'max':run.zzz>=c?'ok':'no'}" data-id="${g.id}" role="button" tabindex="0"><div class="ic">${IC[g.ic]}</div><div><b>${g.name}<span class="lv">Lv ${lv}</span></b><small>${mx?'최대 레벨이에요':g.desc()}</small></div><div class="price">${mx?'완료':'💤 '+fmt(c)}</div></div>`}).join('')}
+  if(tab==='u'){const nx=UPG.filter(g=>!unlocked(g))[0];L.innerHTML=UPG.filter(unlocked).map(g=>{const lv=u(g.id),mx=lv>=g.max||(g.id==='lane'&&lanes()>=15),c=cost(g);
+    return `<div class="upg ${mx?'max':run.zzz>=c?'ok':'no'}" data-id="${g.id}" role="button" tabindex="0"><div class="ic">${IC[g.ic]}</div><div><b>${g.name}<span class="lv">Lv ${lv}</span></b><small>${mx?'최대 레벨이에요':g.desc()}</small></div><div class="price">${mx?'완료':'💤 '+fmt(c)}</div></div>`}).join('')+(nx?`<div class="upg no" style="cursor:default"><div class="ic" style="font:22px Jua,sans-serif;color:var(--dim)">?</div><div><b>다음 업그레이드</b><small>양 ${fmt(nx.at)}마리를 세면 열려요 (${fmt(run.count)}/${fmt(nx.at)})</small></div><div></div></div>`:'')}
   else{const own=SPC.filter(x=>s(x.id)>0);
     L.innerHTML=`<p class="note">양 1만 마리를 세면 잠이 들고, 꿈에서 깨어나며 선물 하나를 골라 다음 밤을 시작해요. 선물은 계속 쌓여요.</p>
     <div class="stats" style="justify-content:flex-start;margin:0 4px 6px"><div><b>${meta.runs}번</b>잠든 밤</div><div><b>${meta.best?tfmt(meta.best):'-'}</b>가장 빨리 잠든 시간</div></div>
     <div class="sec">받은 선물</div>${own.length?own.map(x=>`<div class="upg max" style="opacity:1"><div class="ic">${IC[x.ic]}</div><div><b>${x.name}<span class="lv">Lv ${s(x.id)}</span></b><small>${x.d(s(x.id))}</small></div><div></div></div>`).join(''):'<p class="note">아직 없어요. 첫 번째 밤을 무사히 잠들어 보세요.</p>'}
     <div class="sec">꿈 일기 (${meta.dreams.length}/${DREAMS.length})</div>${DREAMS.map((d,i)=>meta.dreams.includes(i)?`<div class="dream"><b>${d[0]}</b><br>${d[1]}</div>`:`<div class="dream">??? 아직 꾸지 못한 꿈</div>`).join('')}`}
 }
-function sig(){return tab+'|'+UPG.map(g=>`${u(g.id)}${run.zzz>=cost(g)?1:0}`).join(',')+'|'+lanes()}
-function buy(id){const g=UPG.find(x=>x.id===id);if(!g)return;const c=cost(g);if(u(g.id)>=g.max||(id==='lane'&&lanes()>=10)||run.zzz<c)return;
+function sig(){return tab+'|'+(tab==='u'&&UPG.some(g=>!unlocked(g))?Math.floor(run.count/2):'')+'|'+UPG.map(g=>`${u(g.id)}${run.zzz>=cost(g)?1:0}`).join(',')+'|'+lanes()}
+function buy(id){const g=UPG.find(x=>x.id===id);if(!g||!unlocked(g))return;const c=cost(g);if(u(g.id)>=g.max||(id==='lane'&&lanes()>=15)||run.zzz<c)return;
   audio();run.zzz-=c;run.U[id]=u(id)+1;syncLanes();tone(660,.2,.05,'triangle');tone(990,.3,.04,'triangle',.07);renderList();lastSig=sig();save()}
 $('list').addEventListener('click',e=>{const el=e.target.closest('.upg[data-id]');if(el)buy(el.dataset.id)});
 $('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.id){e.preventDefault();buy(e.target.dataset.id)}});
