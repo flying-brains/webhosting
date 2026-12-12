@@ -367,7 +367,7 @@ function countSheep(sp,src){
   let g=zzzBase()*n*(src==='tap'?tapMult:1)*(buff.fleece>0?3:1)*(wd.howl>0?2:1);
   run.zzz+=g;
   const y=laneY(sp.lane)-60*laneS(laneY(sp.lane));
-  if(src==='tap'||Math.random()<.35)floater(fxAt(y)+8,y,n===2?`${fmt(run.count)} 쌍둥이!`:fmt(run.count),n===2?'#ffe9a8':'#ffffffd0',src==='tap'?16:12);
+  if(n===2)floater(fxAt(y)+8,y,'쌍둥이!','#ffe9a8',src==='tap'?16:12);
   for(const g of UPG)if(g.at>0&&run.count>=g.at&&run.count-n<g.at&&!u(g.id)&&(!g.req||u(g.req))){toast(`새 업그레이드: ${g.name}`,2600);tone(880,.3,.04,'triangle');tone(1320,.4,.04,'triangle',.12)}
   for(const m of [100,500,1000,2500,5000,7500,9000,9900])if(run.count>=m&&run.ms<m){run.ms=m;milestone(m)}
   if(run.count>=GOAL&&!ended){ended=true;setTimeout(playOutro,900)}
