@@ -132,7 +132,7 @@ button:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
 <div id="app">
   <header>
     <div class="top">
-      <span id="count">0</span><span class="goal">/ 10,000 마리</span>
+      <span id="count">0</span><span class="goal">/ 10k</span>
       <div class="tools"><button id="gift" title="꿈의 선물 · 꿈 일기" aria-label="꿈의 선물">🎁</button><button id="fps" title="절전 모드(30fps) 켜기/끄기" aria-label="프레임">30fps</button><button id="mute" title="소리 켜기/끄기" aria-label="소리">🔈</button><button id="fs" title="전체화면" aria-label="전체화면">⛶</button><button id="reset" title="처음부터" aria-label="처음부터">↺</button></div>
     </div>
     <div class="bar"><div id="bar"></div></div>
@@ -669,15 +669,17 @@ function giftsHTML(){const own=SPC.filter(x=>s(x.id)>0);
     <div class="sec">꿈 일기 (${meta.dreams.length}/${DREAMS.length})</div>${DREAMS.map((d,i)=>meta.dreams.includes(i)?`<div class="dream"><b>${d[0]}</b><br>${d[1]}</div>`:`<div class="dream">??? 아직 꾸지 못한 꿈</div>`).join('')}`}
 const isMax=g=>u(g.id)>=g.max||(g.id==='lane'&&lanes()>=15)||(g.id==='finger'&&tapPower()>=5);
 // 하단: 가로 한 줄 스킬 아이콘 + 선택한 스킬 설명/업그레이드 버튼
+let prevNx=null;
 function renderList(){
   const open=UPG.filter(unlocked),nx=UPG.filter(g=>!unlocked(g)&&(!g.req||u(g.req)>0))[0];
-  if(!open.some(g=>g.id===sel))sel=open.length?open[0].id:'clover';
+  if(sel==='?'&&prevNx&&open.some(g=>g.id===prevNx))sel=prevNx;prevNx=nx?nx.id:null;
+  if((sel==='?'&&!nx)||(sel!=='?'&&!open.some(g=>g.id===sel)))sel=open.length?open[0].id:'clover';
   const SL=$('strip').scrollLeft;$('strip').innerHTML=open.map(g=>{const mx=isMax(g),ok=!mx&&run.zzz>=cost(g);return `<button class="sk${ok?' ok':''}${mx?' max':''}${g.id===sel?' sel':''}" data-id="${g.id}" aria-label="${g.name} Lv ${u(g.id)}">${IC[g.ic]}<span class="l">${mx?'MAX':'Lv '+u(g.id)}</span></button>`}).join('')+(nx?`<button class="sk lock${sel==='?'?' sel':''}" data-id="?" aria-label="다음 업그레이드">?</button>`:'');$('strip').scrollLeft=SL;
   const D=$('detail');
   if(sel==='?'&&nx){D.innerHTML=`<div><b>다음 업그레이드</b><small>양 ${fmt(nx.at)}마리를 세면 열려요 (${fmt(run.count)}/${fmt(nx.at)})</small></div><div></div>`;return}
   const g=UPG.find(x=>x.id===sel);if(!g){D.innerHTML='';return}const mx=isMax(g),c=cost(g);
   D.innerHTML=`<div><b>${g.name}<span class="lv">Lv ${u(g.id)}</span></b><small>${mx?'최대 레벨이에요':g.desc()}</small></div><button class="buyb" id="buyb" ${mx||run.zzz<c?'disabled':''}>${mx?'완료':`업그레이드<br>💤 ${fmt(c)}`}</button>`}
-function sig(){return sel+'|'+(sel==='?'?Math.floor(run.count/2):'')+'|'+UPG.map(g=>`${u(g.id)}${run.zzz>=cost(g)?1:0}`).join(',')+'|'+lanes()}
+function sig(){return sel+'|'+(sel==='?'?Math.floor(run.count/2):'')+'|'+UPG.map(g=>`${u(g.id)}${run.zzz>=cost(g)?1:0}${unlocked(g)?1:0}`).join(',')+'|'+lanes()}
 function buy(id){const g=UPG.find(x=>x.id===id);if(!g||!unlocked(g))return;const c=cost(g);if(u(g.id)>=g.max||(id==='lane'&&lanes()>=15)||(id==='finger'&&tapPower()>=5)||run.zzz<c)return;
   audio();run.zzz-=c;const og=id==='wdog'?howlGap():id==='bone'?boneGap():0;run.U[id]=u(id)+1;
   if(og&&id==='wdog'&&wd.howl<=0)wd.cd*=howlGap()/og;if(og&&id==='bone'&&bn.t<=0)bn.cd*=boneGap()/og;
