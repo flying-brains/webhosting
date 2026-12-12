@@ -49,8 +49,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sk .l{position:absolute;right:-3px;bottom:-5px;font:11px/1.4 Jua,sans-serif;background:#0a0f2b;color:var(--accent);border-radius:8px;padding:0 5px}
 .sk.ok{border-color:#8fe3a099}.sk.ok::after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .sk.sel{border-color:var(--moon);background:#26316e}.sk.max .l{color:var(--moon)}.sk.lock{opacity:.45;cursor:default}
-.detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 12px 12px;min-height:58px}
-.detail b{font:17px Jua,sans-serif;font-weight:400}.detail small{display:block;color:var(--dim);font-size:13px;line-height:1.35;margin-top:2px}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 12px 12px;height:74px;box-sizing:border-box}
+.detail b{font:17px Jua,sans-serif;font-weight:400}.detail small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--dim);font-size:13px;line-height:1.35;height:2.7em;margin-top:2px}
+.detail b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gifts{z-index:14}
 .buyb{font:15px Jua,sans-serif;border:0;border-radius:12px;padding:9px 12px;background:var(--accent);color:#0a2a14;cursor:pointer;min-width:100px;line-height:1.25}
 .buyb:disabled{background:#ffffff16;color:var(--dim);cursor:default}
 .gbox{max-width:480px!important;width:100%;max-height:82vh;overflow:auto;text-align:left!important;padding:14px!important}
@@ -683,7 +685,8 @@ function buy(id){const g=UPG.find(x=>x.id===id);if(!g||!unlocked(g))return;const
   if(id==='shep'&&run.U[id]===1)shep.enter=0;if(id==='wdog'&&run.U[id]===1){wd.cd=0;toast('먼 산 위에 늑대개가 나타났어요. READY를 눌러 보세요!',3000)}syncLanes();tone(660,.2,.05,'triangle');tone(990,.3,.04,'triangle',.07);renderList();lastSig=sig();save()}
 $('strip').addEventListener('click',e=>{const el=e.target.closest('.sk[data-id]');if(!el)return;sel=el.dataset.id;renderList();lastSig=sig()});
 $('detail').addEventListener('click',e=>{if(e.target.closest('#buyb'))buy(sel)});
-$('gift').onclick=()=>{$('glist').innerHTML=giftsHTML();$('gifts').classList.add('on')};
+function openGifts(){$('glist').innerHTML=giftsHTML();$('gifts').classList.add('on')}$('gift').onclick=openGifts;
+function giftBtn(){$('gift').style.display=meta.runs>0?'':'none'}giftBtn();
 $('gClose').onclick=()=>$('gifts').classList.remove('on');$('gifts').addEventListener('click',e=>{if(e.target.id==='gifts')$('gifts').classList.remove('on')});
 // 전체화면
 {const de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen,cur=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -718,7 +721,7 @@ function ending(){
   <div class="stats"><div><b>${tfmt(t)}</b>걸린 시간</div><div><b>${fmt(run.taps)}</b>직접 넘긴 횟수</div><div><b>${run.maxCombo}</b>최고 콤보</div><div><b>${fmt(run.lost)}</b>돌아간 양</div></div>
   <p class="sec">꿈에서 가져갈 선물을 하나 고르세요</p><div class="picks">${pool.map(x=>`<button class="pick" data-id="${x.id}"><span class="ic">${IC[x.ic]}</span><span><b>${x.name} ${s(x.id)?`<span class="lv">Lv ${s(x.id)} → ${s(x.id)+1}</span>`:''}</b><small>${x.d(s(x.id)+1)}</small></span></button>`).join('')}</div>`;
   $('over').classList.add('on');[523,659,784,1047].forEach((f,i)=>tone(f,1.4,.035,'sine',i*.35));save();
-  $('card').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{meta.S[b.dataset.id]=s(b.dataset.id)+1;$('over').classList.remove('on');newNight();playIntro()});
+  $('card').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{meta.S[b.dataset.id]=s(b.dataset.id)+1;$('over').classList.remove('on');newNight();showTitle()});
 }
 
 /* ---------- 입력 & 루프 ---------- */
@@ -727,9 +730,10 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body&&!s
 if(run.count>0)$('hint').style.display='none';
 syncLanes();renderList();lastSig=sig();
 let last=performance.now(),saveT=0,paused=true;
-function showTitle(){paused=true;const has=run.count>0||meta.runs>0;
-  $('tBtns').innerHTML=has?'<button class="tbtn" id="tGo">이어서 세기</button><button class="tbtn alt" id="tNew">이번 밤 처음부터</button>':'<button class="tbtn" id="tGo">눈 감기</button>';
-  $('tInfo').textContent=has?`${meta.runs+1}번째 밤 · 양 ${Math.floor(run.count).toLocaleString('ko-KR')}마리 세는 중`+(meta.best?` · 최고 기록 ${clk(meta.best)}`:''):'화면을 톡 하면 양이 울타리를 넘어요';
+function showTitle(){paused=true;const has=run.count>0||meta.runs>0;giftBtn();
+  $('tBtns').innerHTML=(run.count>0?'<button class="tbtn" id="tGo">이어서 세기</button><button class="tbtn alt" id="tNew">이번 밤 처음부터</button>':'<button class="tbtn" id="tGo">눈 감기</button>')+(meta.runs>0?'<button class="tbtn alt" id="tGift">🎁 꿈의 선물 · 꿈 일기</button>':'');
+  if($('tGift'))$('tGift').onclick=openGifts;
+  $('tInfo').textContent=has?`${meta.runs+1}번째 밤`+(run.count>0?` · 양 ${Math.floor(run.count).toLocaleString('ko-KR')}마리 세는 중`:'')+(meta.best?` · 최고 기록 ${clk(meta.best)}`:''):'화면을 톡 하면 양이 울타리를 넘어요';
   $('title').classList.remove('off');
   $('tGo').onclick=start;if($('tNew'))$('tNew').onclick=()=>{newNight();start()}}
 function start(){audio();$('title').classList.add('off');last=performance.now();if(run.count>=GOAL&&!ended){paused=false;ended=true;setTimeout(ending,300);return}
