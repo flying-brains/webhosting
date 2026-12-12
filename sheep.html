@@ -21,10 +21,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",
 @supports(height:100dvh){#app{height:100dvh}}
 @media(min-width:900px){#app{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}#shop{grid-row:1/3;grid-column:2;border-left:1px solid #ffffff14}.strip{flex-wrap:wrap;overflow:visible}}
 header{padding:8px 12px 6px;background:linear-gradient(#0a0f2be6,#0a0f2b00);position:relative;z-index:2}
-.top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-#count{font:clamp(30px,6vw,44px)/1 Jua,sans-serif;color:var(--moon);font-variant-numeric:tabular-nums}
-.goal{color:var(--dim);font-size:14px}
-.tools{margin-left:auto;display:flex;gap:6px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+#count{flex:0 0 auto;white-space:nowrap;font:clamp(24px,6.5vw,40px)/1 Jua,sans-serif;color:var(--moon);font-variant-numeric:tabular-nums}
+.goal{color:var(--dim);font-size:13px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{margin-left:auto;display:flex;gap:5px;flex:0 0 auto}
 .tools #fps{font:13px Jua,sans-serif;padding:0 8px}.tools #fps.on{color:#8fe3a0}
 .tools button{background:#ffffff12;border:0;color:var(--ink);border-radius:10px;min-width:36px;height:34px;font-size:15px;cursor:pointer;padding:0 6px}
 .bar{height:5px;border-radius:6px;background:#ffffff18;margin:6px 0 5px;overflow:hidden}
