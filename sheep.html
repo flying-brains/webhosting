@@ -169,16 +169,16 @@ const IC={
 
 /* ---------- 업그레이드 ---------- */
 const UPG=[
- {id:'clover',at:0,ic:'clover',name:'클로버 밭',base:8,mul:1.35,max:25,desc:()=>`울타리 한 줄마다 양 ${perLane(0).toFixed(2)} → ${perLane(1).toFixed(2)}마리/초 (×${lanes()}줄 = 총 ${f1(perLane(1)*lanes())}마리/초)`},
- {id:'spring',at:10,ic:'spring',name:'스프링 발굽',base:12,mul:1.7,max:12,desc:()=>`점프 ${jumpDur(0).toFixed(2)} → ${jumpDur(1).toFixed(2)}초 · 걷는 속도 ×${mvSpd(0).toFixed(1)} → ×${mvSpd(1).toFixed(1)}`},
- {id:'wool',at:25,ic:'wool',name:'폭신한 양털',base:15,mul:1.52,max:40,desc:()=>`양 한 마리당 졸음 ${f1(zzzBase(0))} → ${f1(zzzBase(1))}`},
- {id:'lane',at:50,ic:'lane',name:'울타리 넓히기',base:50,mul:2.0,max:14,desc:()=>`울타리 ${lanes()} → ${Math.min(15,lanes()+1)}줄 (클로버 효과도 줄 수만큼 늘어요)`},
- {id:'shep',at:100,ic:'shep',name:'셰퍼드',base:40,mul:1.33,max:30,desc:()=>`"멍멍!" 짖으면 줄마다 맨 앞 양이 한꺼번에 넘어가요. 짖는 간격 ${u('shep')?barkGap(0).toFixed(2)+'초':'없음'} → ${barkGap(1).toFixed(2)}초`},
- {id:'finger',at:150,ic:'finger',name:'왕손가락',base:60,mul:1.75,max:10,desc:()=>`터치 한 번에 넘는 양 ${tapPower()} → ${tapPower()+1}마리`},
- {id:'collie',at:250,ic:'collie',name:'보더콜리',base:80,mul:1.43,max:20,desc:()=>`양 떼를 몰고 와서 화면의 대기열을 꽉 채워요. 간격 ${u('collie')?Math.round(collieGap(0))+'초':'없음'} → ${Math.round(collieGap(1))}초`},
- {id:'bone',at:400,req:'shep',ic:'bone',name:'왕 뼈다귀',base:300,mul:1.6,max:10,desc:()=>`셰퍼드 앞 밥그릇을 누르면 큰 뼈를 줘요. 5초 동안 짖는 속도 2배. 대기 ${u('bone')?Math.round(boneGap(0))+'초':'없음'} → ${Math.round(boneGap(1))}초`},
- {id:'bell',at:500,ic:'bell',name:'황금 방울',base:200,mul:2.3,max:6,desc:()=>`꿈양이 더 자주, 더 오래 (약 ${Math.round(goldenGap(0))} → ${Math.round(goldenGap(1))}초마다)`},
- {id:'wdog',at:1500,ic:'wdog',name:'늑대개',base:2000,mul:1.65,max:10,desc:()=>`먼 산 위의 늑대개. READY일 때 누르면 5초 동안 울부짖어요. 그동안 양이 3배 빨리 걷고, 도착하는 양은 바로 넘어가며, 졸음이 2배예요. 대기 ${u('wdog')?Math.round(howlGap(0))+'초':'없음'} → ${Math.round(howlGap(1))}초`},
+ {id:'clover',at:0,ic:'clover',name:'클로버',base:8,mul:1.35,max:25,desc:()=>`양 출현 빈도 ${(perLane(1)/perLane(-u('clover'))).toFixed(2)}배 증가`},
+ {id:'spring',at:10,ic:'spring',name:'발빠름',base:12,mul:1.7,max:12,desc:()=>`양 이동속도 ${mvSpd(1).toFixed(1)}배 증가`},
+ {id:'wool',at:25,ic:'wool',name:'양털',base:15,mul:1.52,max:40,desc:()=>`양 1마리당 졸음 ${f1(zzzBase(1))}`},
+ {id:'lane',at:50,ic:'lane',name:'울타리',base:50,mul:2.0,max:14,desc:()=>`울타리 ${Math.min(15,lanes()+1)}줄`},
+ {id:'shep',at:100,ic:'shep',name:'셰퍼드',base:40,mul:1.33,max:30,desc:()=>`${barkGap(1).toFixed(2)}초마다 멍! 줄마다 맨 앞 양이 넘어가요`},
+ {id:'finger',at:150,ic:'finger',name:'왕손가락',base:150,mul:2.6,max:4,desc:()=>`터치 한 번에 양 ${Math.min(5,tapPower()+1)}마리`},
+ {id:'collie',at:250,ic:'collie',name:'보더콜리',base:80,mul:1.43,max:20,desc:()=>`${Math.round(collieGap(1))}초마다 양 떼를 몰고 와요`},
+ {id:'bone',at:400,req:'shep',ic:'bone',name:'왕 뼈다귀',base:300,mul:1.6,max:10,desc:()=>`밥그릇을 누르면 5초간 짖기 2배 · 대기 ${Math.round(boneGap(1))}초`},
+ {id:'bell',at:500,ic:'bell',name:'황금 방울',base:200,mul:2.3,max:6,desc:()=>`꿈양 약 ${Math.round(goldenGap(1))}초마다`},
+ {id:'wdog',at:1500,ic:'wdog',name:'늑대개',base:2000,mul:1.65,max:10,desc:()=>`READY를 누르면 5초간 울부짖어 양이 몰려와 넘어가요 · 대기 ${Math.round(howlGap(1))}초`},
 ];
 /* ---------- 꿈의 선물 (회차 특수 업그레이드) ---------- */
 const SPC=[
@@ -187,7 +187,7 @@ const SPC=[
  {id:'lullaby',ic:'note',name:'자장가',d:l=>`셰퍼드·보더콜리 Lv ${2*l}로 시작`},
  {id:'moon',ic:'moon',name:'달빛 클로버',d:l=>`양이 ${25*l}% 더 자주 찾아옴`},
  {id:'twin',ic:'twin',name:'쌍둥이 양',d:l=>`${Math.min(50,10*l)}% 확률로 양이 두 마리로 세어짐`,max:5},
- {id:'hand',ic:'hand',name:'능숙한 손',d:l=>`터치 한 번에 양 ${1+l}마리를 넘김`,max:5},
+ {id:'hand',ic:'hand',name:'능숙한 손',d:l=>`터치 한 번에 양 ${Math.min(5,1+l)}마리를 넘김`,max:4},
  {id:'star',ic:'star',name:'별빛 울타리',d:l=>`꿈양 출현 +${50*l}%, 효과 시간 +${30*l}%`},
  {id:'mask',ic:'mask',name:'수면 안대',d:l=>l>=2?'늑대가 더 이상 오지 않음':'늑대가 절반만 찾아옴',max:2},
  {id:'shop',ic:'shop',name:'꿈속 장터',d:l=>`모든 업그레이드 ${Math.min(50,10*l)}% 할인`,max:5},
@@ -229,7 +229,7 @@ const shepLv=(d=0)=>u('shep')+d;
 const WH=()=>buff.whistle>0?2:1;
 const shepRate=()=>WH()*(bn.t>0?2:1);
 const hasDog=()=>u('shep')+u('collie')+u('wdog')>0;
-const barkGap=(d=0)=>{const l=shepLv(d);return l>0?3.5*Math.pow(0.25/3.5,(Math.min(l,30)-1)/29):0};
+const barkGap=(d=0)=>{const l=shepLv(d);return l>0?2.625*Math.pow(0.25/2.625,(Math.min(l,30)-1)/29):0};
 const collieLv=(d=0)=>u('collie')+d;
 const collieGap=(d=0)=>{const l=collieLv(d);return l>0?40*Math.pow(6/40,(Math.min(l,20)-1)/19):0};
 const howlGap=(d=0)=>{const l=u('wdog')+d;return l>0?30*Math.pow(10/30,(Math.min(l,10)-1)/9):0};
@@ -242,7 +242,7 @@ function laneCap(i){const sc=laneS(laneY(i));return Math.max(1,Math.min(14,Math.
 function slotGap(i){return 32*laneS(laneY(i))}
 const goldenGap=(d=0)=>80/(1+0.45*(u('bell')+d))/(1+0.5*s('star'));
 const buffLen=t=>t*(1+0.3*s('star'))*(1+0.1*u('bell'));
-const tapPower=()=>1+s('hand')+u('finger');
+const tapPower=()=>Math.min(5,1+s('hand')+u('finger'));
 const comboCap=()=>25+25*s('metro');
 const comboWin=()=>1.1+0.4*s('metro');
 const cost=g=>Math.ceil(g.base*Math.pow(g.mul,u(g.id))*(1-Math.min(0.5,0.1*s('shop'))));
@@ -285,6 +285,7 @@ function spawnSheep(x0,hurry,lane){
   sheep.push(sp);Q[best].push(sp);return sp;
 }
 function bark(){
+  const r=Math.random();shep.word=r<.04?['밥!','냥?','삐약?'][Math.floor(Math.random()*3)]:r<.22?(Math.random()<.5?'왕!':'컹!'):'멍!';
   const g=barkGap()/shepRate();shep.len=shep.anim=Math.min(BARK,g*.85);
   if(g>=1.2){tone(260,.12,.06,'square');tone(190,.14,.05,'square',.06)}else if(Math.random()<.5)tone(230,.1,.04,'square');
   for(let i=0;i<Q.length;i++){const q=Q[i];
@@ -581,7 +582,7 @@ function render(){
   if(wolf)items.push({y:wolf.y+.1,k:1,o:wolf});
   for(const d of collies)items.push({y:d.y,k:3,o:d});
   if(shepLv()>0){const sp=shepPos();items.push({y:sp.y,k:4,o:sp})}
-  const fp=[];{const d=n>1?laneY(1)-laneY(0):46*K*Z;let y=laneY(0)-d;const far=[];for(let k=0;k<4&&y>gTop()+4;k++,y-=d)far.unshift(y);fp.push(...far);for(let i=0;i<n;i++)fp.push(laneY(i));y=laneY(n-1)+d;for(let k=0;k<3&&y-34*laneS(y)<H;k++,y+=d)fp.push(y)}
+  const fp=[];{const d=n>1?laneY(1)-laneY(0):46*K*Z;let y=laneY(0)-d;const far=[];for(let k=0;k<4&&y>gTop()+4;k++,y-=d)far.unshift(y);fp.push(...far);for(let i=0;i<n;i++)fp.push(laneY(i));y=laneY(n-1)+d;for(let k=0;k<40;k++,y+=d){fp.push(y);if(y-40*laneS(y)>=H)break}}
   // 울타리는 같은 줄의 양보다 먼저 그려서, 넘어가는 양이 항상 울타리 앞에 보이게
   for(let j=0;j<fp.length;j++){items.push({y:fp[j]-.01,k:2,j});if(j>0)items.push({y:fp[j-1]-.02,k:5,j})}
   items.sort((a,b)=>a.y-b.y);
@@ -593,9 +594,9 @@ function render(){
       if(u('bone')>0)drawBowl();
       if(shep.anim>0){const mx=sp.x+16*ds,my=sp.y-hop-34*ds;c.lineCap='round';
         for(let k=0;k<3;k++){const q=pr*1.6-k*.25;if(q<=0||q>1)continue;c.strokeStyle=`rgba(255,240,210,${1-q})`;c.lineWidth=Math.max(2,3*ds);c.beginPath();c.arc(mx,my,(8+q*40)*ds,-Math.PI*.28,Math.PI*.28);c.stroke()}
-        const fs=Math.max(17,15*ds)*(1+.45*Math.max(0,1-pr*4)),bx=sp.x-4*ds,by=sp.y-hop-64*ds-fs*.5;c.font=`${fs}px Jua,sans-serif`;const tw=c.measureText('멍멍!').width+fs*.9;
+        const fs=Math.max(17,15*ds)*(1+.45*Math.max(0,1-pr*4)),bx=sp.x-4*ds,by=sp.y-hop-64*ds-fs*.5;c.font=`${fs}px Jua,sans-serif`;const wd0=shep.word||'멍!',tw=c.measureText(wd0).width+fs*.9;
         c.fillStyle='#fff';c.beginPath();c.roundRect(bx-tw/2,by-fs*.85,tw,fs*1.6,fs*.7);c.fill();c.beginPath();c.moveTo(bx-5,by+fs*.7);c.lineTo(bx+5,by+fs*.7);c.lineTo(bx-2,by+fs*1.3);c.fill();
-        c.fillStyle='#8a3a10';c.textAlign='center';c.textBaseline='middle';c.fillText('멍멍!',bx,by);c.textBaseline='alphabetic'}continue}
+        c.fillStyle=/[?밥]/.test(wd0)?'#c0306a':'#8a3a10';c.textAlign='center';c.textBaseline='middle';c.fillText(wd0,bx,by);c.textBaseline='alphabetic'}continue}
     const sc=laneS(it.y);
     if(it.k===5){const j=it.j,P=postAt(fp[j]),Q0=postAt(fp[j-1]);for(const f of [.26,.7])drawRail(Q0.x+Q0.w*.3,Q0.top+Q0.h*f,P.x,P.top+P.h*f,4.6*Q0.sc,4.6*P.sc,j*7+f*10);continue}
     if(it.k===2){drawPost(postAt(fp[it.j]));continue}
@@ -609,7 +610,7 @@ function render(){
         if(w.x<0){c.fillStyle='#ff5a4e';c.beginPath();c.moveTo(4,it.y-14);c.lineTo(18,it.y-24);c.lineTo(18,it.y-4);c.fill()}}continue}
     const sp=it.o;let air=0;if(sp.state==='jump'&&sp.t>0)air=Math.sin(Math.PI*Math.min(1,sp.t/sp.D))*(58+(sp.du-76)*.35);
     drawSheep(sp.x,it.y,sc,{air,ph:sp.ph,tint:sp.tint,still:sp.state==='q'&&sp.still,flip:sp.state==='flee'});
-    if(sp.tap&&sp.state==='q'){const mx=sp.x+4*sc,my=it.y-50*sc+Math.sin(clock*8)*2*sc,r=Math.max(3,3.2*sc);c.fillStyle='#ffd84a';c.beginPath();c.moveTo(mx,my-r*1.6);c.lineTo(mx+r,my);c.lineTo(mx,my+r*1.6);c.lineTo(mx-r,my);c.fill()}
+    if(sp.tap&&sp.state==='q'){const mx=sp.x+4*sc,my=it.y-50*sc+Math.sin(clock*8)*2*sc,r=Math.max(3,3.2*sc);c.fillStyle='#ff7fb0';c.beginPath();c.moveTo(mx,my+r*1.3);c.bezierCurveTo(mx-r*2.2,my-r*.2,mx-r*1.1,my-r*1.9,mx,my-r*.7);c.bezierCurveTo(mx+r*1.1,my-r*1.9,mx+r*2.2,my-r*.2,mx,my+r*1.3);c.fill()}
     if(sp.state==='q'&&sp.still&&sp.wait>patience()*.6){c.fillStyle='#ffffffa0';c.font=`${11*sc}px sans-serif`;c.textAlign='center';c.fillText('z',sp.x+18*sc+Math.sin(clock*2)*2,it.y-34*sc-(clock*8%10))}
   }
   if(gold){const g=gold;for(let i=0;i<2;i++)if(Math.random()<.5)parts.push({x:g.x-10,y:g.y,vx:rnd(-40,-10),vy:rnd(-20,20),t:0,life:.8,c:'#fff3c0'});
@@ -630,7 +631,7 @@ let tab='u',uiT=0,lastSig='';
 function stage(p){return p<.1?'말똥말똥':p<.3?'하품이 나와요':p<.55?'눈꺼풀이 무거워요':p<.8?'꾸벅꾸벅':p<.95?'비몽사몽':'스르르…'}
 function renderList(){
   const L=$('list');
-  if(tab==='u'){const nx=UPG.filter(g=>!unlocked(g)&&(!g.req||u(g.req)>0))[0];L.innerHTML=UPG.filter(unlocked).map(g=>{const lv=u(g.id),mx=lv>=g.max||(g.id==='lane'&&lanes()>=15),c=cost(g);
+  if(tab==='u'){const nx=UPG.filter(g=>!unlocked(g)&&(!g.req||u(g.req)>0))[0];L.innerHTML=UPG.filter(unlocked).map(g=>{const lv=u(g.id),mx=lv>=g.max||(g.id==='lane'&&lanes()>=15)||(g.id==='finger'&&tapPower()>=5),c=cost(g);
     return `<div class="upg ${mx?'max':run.zzz>=c?'ok':'no'}" data-id="${g.id}" role="button" tabindex="0"><div class="ic">${IC[g.ic]}</div><div><b>${g.name}<span class="lv">Lv ${lv}</span></b><small>${mx?'최대 레벨이에요':g.desc()}</small></div><div class="price">${mx?'완료':'💤 '+fmt(c)}</div></div>`}).join('')+(nx?`<div class="upg no" style="cursor:default"><div class="ic" style="font:22px Jua,sans-serif;color:var(--dim)">?</div><div><b>다음 업그레이드</b><small>양 ${fmt(nx.at)}마리를 세면 열려요 (${fmt(run.count)}/${fmt(nx.at)})</small></div><div></div></div>`:'')}
   else{const own=SPC.filter(x=>s(x.id)>0);
     L.innerHTML=`<p class="note">양 1만 마리를 세면 잠이 들고, 꿈에서 깨어나며 선물 하나를 골라 다음 밤을 시작해요. 선물은 계속 쌓여요.</p>
@@ -639,7 +640,7 @@ function renderList(){
     <div class="sec">꿈 일기 (${meta.dreams.length}/${DREAMS.length})</div>${DREAMS.map((d,i)=>meta.dreams.includes(i)?`<div class="dream"><b>${d[0]}</b><br>${d[1]}</div>`:`<div class="dream">??? 아직 꾸지 못한 꿈</div>`).join('')}`}
 }
 function sig(){return tab+'|'+(tab==='u'&&UPG.some(g=>!unlocked(g))?Math.floor(run.count/2):'')+'|'+UPG.map(g=>`${u(g.id)}${run.zzz>=cost(g)?1:0}`).join(',')+'|'+lanes()}
-function buy(id){const g=UPG.find(x=>x.id===id);if(!g||!unlocked(g))return;const c=cost(g);if(u(g.id)>=g.max||(id==='lane'&&lanes()>=15)||run.zzz<c)return;
+function buy(id){const g=UPG.find(x=>x.id===id);if(!g||!unlocked(g))return;const c=cost(g);if(u(g.id)>=g.max||(id==='lane'&&lanes()>=15)||(id==='finger'&&tapPower()>=5)||run.zzz<c)return;
   audio();run.zzz-=c;const og=id==='wdog'?howlGap():id==='bone'?boneGap():0;run.U[id]=u(id)+1;
   if(og&&id==='wdog'&&wd.howl<=0)wd.cd*=howlGap()/og;if(og&&id==='bone'&&bn.t<=0)bn.cd*=boneGap()/og;
   if(id==='bone'&&run.U[id]===1){bn.cd=0;toast('셰퍼드 앞에 밥그릇이 생겼어요. READY일 때 눌러 보세요!',3000)}
@@ -650,7 +651,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 function hud(){
   $('count').textContent=Math.floor(run.count).toLocaleString('ko-KR');$('bar').style.width=(run.count/GOAL*100)+'%';
   $('zzz').textContent='💤 '+fmt(run.zzz);$('stage').textContent=stage(run.count/GOAL);
-  $('rates').textContent=`🐑 ${f1(arrival())}/초`+(shepLv()>0?` · 멍멍 ${f1(barkGap())}초마다`:'');
+  $('rates').textContent=`🐑 ${f1(arrival())}/초`+(shepLv()>0?` · 멍! ${f1(barkGap())}초마다`:'');
   $('time').textContent='⏱ '+clk(run.time)+(meta.best?` · 최고 ${clk(meta.best)}`:'');
   const B=[];if(buff.frenzy>0)B.push(`꿈의 행렬 ${Math.ceil(buff.frenzy)}초`);if(buff.whistle>0)B.push(`휘파람 ${Math.ceil(buff.whistle)}초`);if(wd.howl>0)B.push(`아우우~ ${Math.ceil(wd.howl)}초`);if(bn.t>0)B.push(`왕 뼈다귀 ${Math.ceil(bn.t)}초`);if(buff.fleece>0)B.push(`황금 양털 ${Math.ceil(buff.fleece)}초`);if(wolf&&wolf.state==='walk')B.push(`🐺 늑대! 남은 톡 ${3-wolf.hits}`);
   const bh=B.map(b=>`<span class="buff">${b}</span>`).join('');if($('buffs').innerHTML!==bh)$('buffs').innerHTML=bh;
