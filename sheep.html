@@ -216,9 +216,9 @@ const UPG=[
  {id:'wool',at:25,ic:'wool',name:'복슬복슬',base:15,mul:1.52,max:40,desc:()=>`양 1마리당 양털 ${f1(zzzBase(1))}`},
  {id:'lane',at:50,ic:'lane',name:'울타리',base:50,mul:2.0,max:14,desc:()=>`울타리 ${Math.min(15,lanes()+1)}줄`},
  {id:'shep',at:100,ic:'shep',name:'셰퍼드',base:40,mul:1.33,max:30,desc:()=>`${barkGap(1).toFixed(2)}초마다 멍! 줄마다 맨 앞 양이 넘어가요`},
- {id:'finger',at:150,ic:'finger',name:'왕손가락',base:150,mul:2.6,max:4,desc:()=>`터치 한 번에 양 ${Math.min(5,tapPower()+1)}마리`},
+ {id:'finger',at:150,ic:'finger',name:'왕손가락',base:300,mul:2.6,max:4,desc:()=>`터치 한 번에 양 ${Math.min(5,tapPower()+1)}마리`},
  {id:'collie',at:250,ic:'collie',name:'보더콜리',base:80,mul:1.43,max:20,desc:()=>`${Math.round(collieGap(1))}초마다 양 떼를 몰고 와요`},
- {id:'bone',at:400,req:'shep',ic:'bone',name:'왕 뼈다귀',base:300,mul:1.6,max:10,desc:()=>`밥그릇을 누르면 5초간 짖기 2배 · 대기 ${Math.round(boneGap(1))}초`},
+ {id:'bone',at:400,req:'shep',ic:'bone',name:'왕 뼈다귀',base:300,mul:1.6,max:10,desc:()=>`밥그릇을 누르면 10초간 짖기 2배 · 대기 ${Math.round(boneGap(1))}초`},
  {id:'bell',at:500,ic:'bell',name:'황금 방울',base:200,mul:2.3,max:6,desc:()=>`꿈양 약 ${Math.round(goldenGap(1))}초마다`},
  {id:'wdog',at:1500,ic:'wdog',name:'늑대개',base:2000,mul:1.65,max:10,desc:()=>`READY를 누르면 5초간 울부짖어 양이 몰려와 넘어가요 · 대기 ${Math.round(howlGap(1))}초`},
 ];
@@ -274,7 +274,7 @@ const collieLv=(d=0)=>u('collie')+d;
 const collieGap=(d=0)=>{const l=collieLv(d);return l>0?40*Math.pow(6/40,(Math.min(l,20)-1)/19):0};
 const howlGap=(d=0)=>{const l=u('wdog')+d;return l>0?30*Math.pow(10/30,(Math.min(l,10)-1)/9):0};
 const boneGap=(d=0)=>{const l=u('bone')+d;return l>0?30*Math.pow(10/30,(Math.min(l,10)-1)/9):0};
-const BONE=5;
+const BONE=10;
 const HOWL=5;
 const WOOL="<svg class=\"wi\" viewBox=\"0 0 32 32\"><g fill=\"#fff\" stroke=\"#7d84a8\" stroke-width=\"1.6\" paint-order=\"stroke\"><circle cx=\"10\" cy=\"17\" r=\"6\"/><circle cx=\"17\" cy=\"13\" r=\"7\"/><circle cx=\"23\" cy=\"18\" r=\"6\"/><circle cx=\"15\" cy=\"21\" r=\"6\"/></g></svg>";
 const zzzBase=(d=0)=>(1+u('wool')+d)*(1+0.5*s('milk'));
@@ -336,17 +336,20 @@ function shepPos(){const n=lanes(),y0=laneY(n-1),sc=laneS(y0),y=Math.min(H-10*sc
   return{x:fenceXL(n-1)-60*sc,y:y+(1-q)*(H+70*sc-y),bob:e<1?Math.abs(Math.sin(e*18))*6*sc:0,sc}}
 function bowlPos(){const p=shepPos();return{x:p.x+42*p.sc,y:p.y+1*p.sc,sc:p.sc}}
 const boneReady=()=>u('bone')>0&&shepLv()>0&&bn.t<=0&&bn.cd<=0;
-function useBone(){bn.t=BONE;shep.t=Math.min(shep.t,.15);toast('왕 뼈다귀! 5초 동안 셰퍼드가 2배 빨리 짖어요',2200);tone(520,.15,.05,'triangle');tone(780,.2,.05,'triangle',.08);tone(1040,.25,.04,'triangle',.16)}
+function useBone(){bn.t=BONE;shep.t=Math.min(shep.t,.15);toast('왕 뼈다귀! 10초 동안 셰퍼드가 2배 빨리 짖어요',2200);tone(520,.15,.05,'triangle');tone(780,.2,.05,'triangle',.08);tone(1040,.25,.04,'triangle',.16)}
 function jumpLane(i,src){const sp=Q[i].shift();sp.state='jump';sp.t=0;sp.x0=sp.x;sp.du=76;sp.D=jumpDur();laneNext[i]=clock+laneCd();countSheep(sp,src)}
 // 너그러운 터치: 곧 도착할 양을 예약해 두면 도착하자마자 넘어감
 function preTap(py){let best=null,bd=1e9;for(let i=0;i<lanes();i++){const q=Q[i];if(!q)continue;const sc=laneS(laneY(i)),fx0=fenceXL(i)-30*sc;
     for(let j=0;j<q.length&&j<4;j++){const sp=q[j];if(sp.tap)continue;if(sp.state==='q'&&fx0-sp.x<120*sc){const d=Math.abs(laneY(i)-py)+j*8;if(d<bd){bd=d;best=sp}}break}}
   if(!best)return false;best.tap=1;best.wait=0;return true}
 function rip(x,y,col,spark){ripples.push({x,y,t:0,col});if(spark)for(let i=0;i<7;i++){const a=Math.random()*7,v=rnd(60,140);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,life:rnd(.35,.6),c:col})}}
-function herd(){const sc=laneS(laneY(lanes()-1));let minx=0,c=0;
-  for(let i=0;i<lanes();i++){const si=laneS(laneY(i)),free=laneCap(i)-Q[i].length;for(let k=0;k<free&&c<260;k++){const sp=spawnSheep(-26*si-k*24*si-rnd(0,8),4,i);c++;minx=Math.min(minx,sp.x)}}
-  if(!c)return;const y=laneY(lanes()-1)+16*sc;
-  collies.push({x:minx-40*sc,y:Math.min(H-4,y),t:0,state:'in',ph:0});floater(W*.3,gTop()-6,`보더콜리가 양 ${c}마리를 몰고 왔어요!`,'#cfe8ff',17);tone(700,.12,.04,'triangle');tone(940,.18,.04,'triangle',.1)}
+// 보더콜리가 먼저 달려 들어오고 0.5초 뒤 양 떼가 따라 들어옴
+let herdT=0;
+function herd(){const sc=laneS(laneY(lanes()-1));let free=0;for(let i=0;i<lanes();i++)free+=Math.max(0,laneCap(i)-Q[i].length);if(!free)return;
+  const y=laneY(lanes()-1)+16*sc;collies.push({x:-30*sc,y:Math.min(H-4,y),t:0,state:'in',ph:0});herdT=.5;tone(700,.12,.04,'triangle')}
+function herdSpawn(){let c=0;
+  for(let i=0;i<lanes();i++){const si=laneS(laneY(i)),free=laneCap(i)-Q[i].length;for(let k=0;k<free&&c<260;k++){spawnSheep(-26*si-k*24*si-rnd(0,8),4,i);c++}}
+  if(!c)return;floater(W*.3,gTop()-6,`보더콜리가 양 ${c}마리를 몰고 왔어요!`,'#cfe8ff',17);tone(940,.18,.04,'triangle',.1)}
 function howlSound(){if(!AC||meta.muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),v=AC.createOscillator(),vg=AC.createGain();o.type='sine';v.frequency.value=6;vg.gain.value=9;v.connect(vg).connect(o.frequency);o.frequency.setValueAtTime(300,t);o.frequency.linearRampToValueAtTime(560,t+.6);o.frequency.linearRampToValueAtTime(520,t+1.4);o.frequency.linearRampToValueAtTime(360,t+2.2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.setValueAtTime(.05,t+1.6);g.gain.exponentialRampToValueAtTime(.0001,t+2.3);o.connect(g).connect(AC.destination);o.start(t);v.start(t);o.stop(t+2.4);v.stop(t+2.4)}
 const wdF=()=>Math.pow(Z/2.2,.65);
 function wdPos(){const f=wdF();return{x:W*.84,y:gTop()-46*K*f,sc:K*.76*f,f}}
@@ -412,6 +415,7 @@ function update(dt){
     if(shepLv()>0){shep.t-=dt*shepRate();if(shep.t<=0){shep.t=barkGap()*rnd(.9,1.1);bark()}if(shep.enter!=null&&shep.enter<1)shep.enter=Math.min(1,shep.enter+dt/1.4)}
     if(u('bone')>0){if(bn.t>0){bn.t-=dt;if(bn.t<=0)bn.cd=boneGap()}else bn.cd=Math.max(0,bn.cd-dt)}
     if(collieLv()>0){collieT-=dt*WH();if(collieT<=0){collieT=collieGap()*rnd(.9,1.1);herd()}}
+    if(herdT>0){herdT-=dt;if(herdT<=0)herdSpawn()}
     if(u('wdog')>0){if(wd.howl>0){const h0=wd.howl;wd.howl-=dt;if(h0>2.5&&wd.howl<=2.5)howlSound();
         for(let i=0;i<Q.length&&i<lanes();i++){const q=Q[i];if(q.length&&q[0].still&&q[0].state==='q'){const sp=q.shift();sp.state='jump';sp.t=0;sp.x0=sp.x;sp.du=76;sp.D=jumpDur();countSheep(sp,'bark');laneNext[i]=clock+laneCd()}}
         for(const sp of sheep)if(sp.state==='q'&&!sp.still)sp.hurry=Math.max(sp.hurry,.2);
@@ -731,7 +735,7 @@ $('mYes').onclick=()=>{$('modal').classList.remove('on');newNight();start()};
 $('gAll').onclick=()=>{$('gifts').classList.remove('on');$('modal2').classList.add('on')};
 $('m2No').onclick=()=>$('modal2').classList.remove('on');
 $('m2Yes').onclick=()=>{$('modal2').classList.remove('on');$('over').classList.remove('on');const m=meta.muted,f30=meta.fps30;try{localStorage.removeItem('sheep-count-v1')}catch(e){}meta=META0();meta.muted=m;meta.fps30=f30;newNight();tab='u';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='u'));renderList();lastSig='';$('hint').style.display='';showTitle()};
-function newNight(){freshRun();sheep=[];Q=[];laneNext=[];wolf=null;gold=null;buff={frenzy:0,whistle:0,fleece:0};collies=[];shep={t:4,anim:0};collieT=8;ripples=[];wd={cd:0,howl:0};bn={cd:0,t:0};ended=false;combo=0;spawnAcc=0;autoAcc=0;nextGold=rnd(20,35);nextWolf=rnd(27,40);syncLanes();renderList();lastSig='';save()}
+function newNight(){freshRun();sheep=[];Q=[];laneNext=[];wolf=null;gold=null;buff={frenzy:0,whistle:0,fleece:0};collies=[];herdT=0;shep={t:4,anim:0};collieT=8;ripples=[];wd={cd:0,howl:0};bn={cd:0,t:0};ended=false;combo=0;spawnAcc=0;autoAcc=0;nextGold=rnd(20,35);nextWolf=rnd(27,40);syncLanes();renderList();lastSig='';save()}
 
 /* ---------- 엔딩 ---------- */
 function ending(){
