@@ -1,56 +1,195 @@
-
-<!doctype html>
-
-<html>
+<!DOCTYPE html>
+<html lang="ko">
 <head>
-<title> This is title</title>
 <meta charset="utf-8">
-</head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flying Brains 게임</title>
+<meta name="description" content="브라우저에서 바로 즐기는 Flying Brains의 게임: Island Hopper, 양 세기">
+<meta property="og:title" content="Flying Brains 게임">
+<meta property="og:description" content="설치 없이 브라우저에서 바로 플레이: 아케이드 비행 Island Hopper, 잠들 때까지 양 세기">
+<meta property="og:image" content="img/ih-sunset.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1024;--ink:#eef1ff;--dim:#a9b0d6;--line:#ffffff1a;--card:#141b38;--sky:#5ec2ff;--sun:#ffb35c;--moon:#ffe9a8;--grass:#7ee08a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 
+/* 헤더 */
+.hero{position:relative;overflow:hidden;padding:72px 0 56px;background:
+  radial-gradient(1200px 500px at 15% -10%,#3b4fb055,transparent 60%),
+  radial-gradient(900px 420px at 95% 10%,#ff8a4c33,transparent 60%),
+  linear-gradient(#0e1533,var(--bg))}
+.hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 22%,#fff9,transparent),radial-gradient(1.2px 1.2px at 32% 64%,#fff7,transparent),radial-gradient(1.6px 1.6px at 58% 18%,#fffa,transparent),radial-gradient(1.2px 1.2px at 78% 52%,#fff6,transparent),radial-gradient(1.4px 1.4px at 90% 26%,#fff8,transparent),radial-gradient(1px 1px at 46% 40%,#fff6,transparent),radial-gradient(1px 1px at 22% 80%,#fff5,transparent);pointer-events:none}
+.brand{font:15px/1 'Noto Sans KR',sans-serif;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.hero h1{font:clamp(38px,7vw,68px)/1.08 Jua,sans-serif;margin:14px 0 14px;font-weight:400}
+.hero h1 span{background:linear-gradient(90deg,var(--sky),var(--moon) 55%,var(--sun));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:620px;color:var(--dim);margin:0 0 26px;font-size:17px}
+.jump{display:flex;flex-wrap:wrap;gap:10px}
+.jump a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;padding:10px 16px;border-radius:999px;background:#ffffff10;border:1px solid var(--line);font-weight:600;font-size:15px;transition:background .2s}
+.jump a:hover{background:#ffffff1c}
+
+/* 게임 섹션 */
+.game{padding:56px 0;border-top:1px solid var(--line)}
+.ghead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;margin:0 6px 6px 0;background:#ffffff12;color:var(--dim)}
+.game h2{font:clamp(32px,5vw,46px)/1.1 Jua,sans-serif;font-weight:400;margin:6px 0 6px}
+.game .lead{color:var(--dim);margin:0;max-width:560px;font-size:17px}
+.play{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:20px Jua,sans-serif;padding:14px 26px;border-radius:16px;white-space:nowrap;transition:transform .15s,box-shadow .15s}
+.play:hover{transform:translateY(-2px)}
+.play svg{width:18px;height:18px}
+
+.grid{display:grid;gap:22px;align-items:start}
+.shots{display:grid;gap:12px}
+.shot{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 18px 40px #0007}
+.shot img{width:100%;height:100%;object-fit:cover}
+.info{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 22px 20px}
+.info h3{font:20px Jua,sans-serif;font-weight:400;margin:0 0 10px}
+.info ul{list-style:none;padding:0;margin:0 0 18px}
+.info li{position:relative;padding-left:22px;margin:7px 0;color:#d9ddf5;font-size:15px}
+.info li::before{content:'';position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--dot)}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.info dt{color:var(--dim)}
+.info dd{margin:0}
+
+/* Island Hopper */
+#island{--dot:var(--sky);background:linear-gradient(180deg,#0f2440 0,var(--bg) 70%)}
+#island .play{background:linear-gradient(135deg,#ffd166,#ff9f43);color:#2b1a02;box-shadow:0 10px 30px #ff9f4344}
+#island .grid{grid-template-columns:1.6fr 1fr}
+#island .shots{grid-template-columns:1fr 1fr 1fr}
+#island .shot.big{grid-column:1/-1;aspect-ratio:16/9}
+#island .shot.sm{aspect-ratio:16/9}
+
+/* 양 세기 */
+#sheep{--dot:var(--moon);background:linear-gradient(180deg,#191540 0,var(--bg) 75%)}
+#sheep .play{background:var(--moon);color:#1a1640;box-shadow:0 10px 30px #ffe9a833}
+#sheep .grid{grid-template-columns:1.6fr 1fr}
+#sheep .shots{grid-template-columns:repeat(3,1fr)}
+#sheep .shot{aspect-ratio:9/19.5}
+#sheep .sleep{display:flex;gap:14px;align-items:center;margin:0 0 16px;padding:12px;border-radius:14px;background:#ffffff0a}
+#sheep .sleep img{width:72px;height:96px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+#sheep .sleep p{margin:0;font-size:14px;color:#d9ddf5}
+
+footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+footer a{color:var(--dim)}
+
+@media(max-width:860px){
+  #island .grid,#sheep .grid{grid-template-columns:1fr}
+  .ghead .play{width:100%;justify-content:center}
+}
+@media(max-width:520px){
+  .hero{padding:52px 0 40px}
+  .game{padding:44px 0}
+  #island .shots{grid-template-columns:1fr 1fr}
+  #island .shot.sm:last-child{display:none}
+  #sheep .shots{grid-template-columns:repeat(3,1fr);gap:8px}
+  .shot{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.play{transition:none}}
+</style>
+</head>
 <body>
 
-<h1><a href="https://opentutorials.org/course/3084/18891" target="_blank" title="open tutorials link">
-h1 Hello html</a></h1>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">Flying Brains</div>
+    <h1>설치 없이, <span>브라우저에서 바로</span></h1>
+    <p>직접 만든 작은 게임들을 모아 두었어요. PC와 모바일 모두 링크만 누르면 바로 시작돼요.</p>
+    <nav class="jump" aria-label="게임 바로가기">
+      <a href="#island">✈️ Island Hopper</a>
+      <a href="#sheep">🐑 양 세기: 잠들 때까지</a>
+    </nav>
+  </div>
+</header>
 
-하이
-h2 Hello html
-h3 Hello html
-<br>
+<main>
+  <section class="game" id="island">
+    <div class="wrap">
+      <div class="ghead">
+        <div>
+          <span class="tag">3D 아케이드 비행</span><span class="tag">PC · 모바일(가로)</span><span class="tag">앱으로 설치 가능</span>
+          <h2>Island Hopper</h2>
+          <p class="lead">섬과 도시 위를 나는 아케이드 비행 게임. 비행 면허를 따고, 전투 미션에 도전하고, 강변 도시를 자유롭게 날아 보세요.</p>
+        </div>
+        <a class="play" href="https://flying-brains.github.io/island-hopper/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg>플레이하기
+        </a>
+      </div>
+      <div class="grid">
+        <div class="shots">
+          <div class="shot big"><img src="img/ih-sunset.webp" width="1280" height="720" alt="석양이 지는 강변 도시 위를 나는 경비행기"></div>
+          <div class="shot sm"><img src="img/ih-island.webp" width="720" height="405" alt="초록 섬과 바다 위를 나는 비행기" loading="lazy"></div>
+          <div class="shot sm"><img src="img/ih-night.webp" width="720" height="405" alt="불빛이 켜진 밤의 도시와 강" loading="lazy"></div>
+          <div class="shot sm"><img src="img/ih-day.webp" width="720" height="405" alt="한낮의 강변 도시와 다리" loading="lazy"></div>
+        </div>
+        <div class="info">
+          <h3>이런 게임이에요</h3>
+          <ul>
+            <li>비행 면허 코스와 전투 미션. 미션마다 별을 모아요</li>
+            <li>경비행기, 헬기, A-10, AH-64, V-22, 소방 수상기, 행글라이더, 윙수트까지 다양한 기체</li>
+            <li>끝없이 이어지는 섬, 큰 강과 빌딩숲이 있는 강변 도시</li>
+            <li>낮 · 석양 · 야간과 시간 흐름, 열기구와 서치라이트가 있는 하늘</li>
+            <li>격납고에서 별로 기체를 강화하고 도색하기, 업적 모으기</li>
+          </ul>
+          <dl>
+            <dt>조작</dt><dd>PC 키보드 · 모바일 터치와 기울기</dd>
+            <dt>화면</dt><dd>가로 화면, 전체화면 지원</dd>
+            <dt>설치</dt><dd>홈 화면에 추가하면 앱처럼 실행</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <section class="game" id="sheep">
+    <div class="wrap">
+      <div class="ghead">
+        <div>
+          <span class="tag">방치형 클리커</span><span class="tag">모바일(세로) · PC</span><span class="tag">자동 저장</span>
+          <h2>양 세기: 잠들 때까지</h2>
+          <p class="lead">오늘따라 잠이 오지 않는 밤. 울타리를 넘는 양을 1만 마리까지 세면 분명 잠들 수 있을 거예요.</p>
+        </div>
+        <a class="play" href="sheep.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg>플레이하기
+        </a>
+      </div>
+      <div class="grid">
+        <div class="shots">
+          <div class="shot"><img src="img/sheep-intro.webp" width="540" height="1169" alt="잠이 오지 않아 걱정하는 소녀와 말풍선" loading="lazy"></div>
+          <div class="shot"><img src="img/sheep-play.webp" width="540" height="1169" alt="양들이 울타리를 넘고 셰퍼드가 짖는 게임 화면" loading="lazy"></div>
+          <div class="shot"><img src="img/sheep-title.webp" width="540" height="1169" alt="달이 뜬 밤의 양 세기 타이틀 화면" loading="lazy"></div>
+        </div>
+        <div class="info">
+          <h3>이런 게임이에요</h3>
+          <div class="sleep"><img src="img/sheep-sleep.webp" width="600" height="800" alt="미소 지으며 잠든 소녀" loading="lazy"><p>화면을 톡 하면 양이 울타리를 넘어요. 만 마리를 세면 소녀가 스르르 잠들고, 꿈에서 선물을 받아 다음 밤을 시작해요.</p></div>
+          <ul>
+            <li>클로버, 발빠름, 셰퍼드, 보더콜리, 왕 뼈다귀, 늑대개 등 업그레이드</li>
+            <li>황금 양을 잡으면 개들이 신나고, 양의 탈을 쓴 늑대는 꼭 막아야 해요</li>
+            <li>밤마다 꿈의 선물이 쌓이고, 꿈 일기를 하나씩 채워 가요</li>
+          </ul>
+          <dl>
+            <dt>조작</dt><dd>터치 · 클릭 · 스페이스바</dd>
+            <dt>화면</dt><dd>세로 화면, 전체화면 지원</dd>
+            <dt>저장</dt><dd>브라우저에 자동 저장</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
-<h3>List expression</h3>
-
-<ol>
- <li><a href="wow.html"> wow</a></li>
- <li><a href="diablo.html">diablo</a></li>
- <li><a href="starcraft.html">starcraft</a></li>
- <li><a href="sheep.html">양 세기: 잠들 때까지 (게임)</a></li>
-</ol>
-
-<a href="https://www.w3.org/TR/html5/" target="_blank" title="html5 link">
-<strong>
-Hypertext Markup Language(HTML)
-</strong>
-</a>
-<br>
-
-
-
-<strong> next <u>line</u> </strong> not strong enough and i need long sentances to make an example. and I think this is not long enough.
-
-<p>
-first paragraph contain useful information.
-</p>
-
-<img src="https://s3-ap-northeast-2.amazonaws.com/opentutorials-user-file/module/3135/7780.jpeg"  width = "50%">
-<p style="margin-top:45px;">
-next one is also great.<br>
-I need more lines.
-</p>
-
-<p>
-how about third one.
-</p>
+<footer>
+  <div class="wrap">
+    <span>© Flying Brains</span>
+    <span><a href="https://github.com/flying-brains/island-hopper">Island Hopper 소스</a> · <a href="https://github.com/flying-brains/webhosting">양 세기 소스</a> · <a href="practice.html">예전 연습 페이지</a></span>
+  </div>
+</footer>
 
 </body>
-<html>
+</html>
