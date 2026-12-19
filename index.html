@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flying Brains 게임</title>
-<meta name="description" content="브라우저에서 바로 즐기는 Flying Brains의 게임: Island Hopper, 양 세기">
+<meta name="description" content="브라우저에서 바로 즐기는 Flying Brains의 게임: Island Hopper, 잿빛 맹세, 양 세기">
 <meta property="og:title" content="Flying Brains 게임">
-<meta property="og:description" content="설치 없이 브라우저에서 바로 플레이: 아케이드 비행 Island Hopper, 잠들 때까지 양 세기">
+<meta property="og:description" content="설치 없이 브라우저에서 바로 플레이: 아케이드 비행 Island Hopper, 로그라이트 액션 RPG 잿빛 맹세, 잠들 때까지 양 세기">
 <meta property="og:image" content="img/ih-sunset.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,6 +65,14 @@ img{display:block;max-width:100%}
 #island .shot.big{grid-column:1/-1;aspect-ratio:16/9}
 #island .shot.sm{aspect-ratio:16/9}
 
+/* 잿빛 맹세 */
+#ashen{--dot:#ff8a4a;background:linear-gradient(180deg,#2a1218 0,var(--bg) 72%)}
+#ashen .play{background:linear-gradient(135deg,#ff9a5a,#d8481a);color:#1a0b05;box-shadow:0 10px 30px #ff6a2b44}
+#ashen .grid{grid-template-columns:1.6fr 1fr}
+#ashen .shots{grid-template-columns:1fr 1fr 1fr}
+#ashen .shot.big{grid-column:1/-1;aspect-ratio:16/9}
+#ashen .shot.sm{aspect-ratio:16/9}
+
 /* 양 세기 */
 #sheep{--dot:var(--moon);background:linear-gradient(180deg,#191540 0,var(--bg) 75%)}
 #sheep .play{background:var(--moon);color:#1a1640;box-shadow:0 10px 30px #ffe9a833}
@@ -80,14 +88,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 footer a{color:var(--dim)}
 
 @media(max-width:860px){
-  #island .grid,#sheep .grid{grid-template-columns:1fr}
+  #island .grid,#ashen .grid,#sheep .grid{grid-template-columns:1fr}
   .ghead .play{width:100%;justify-content:center}
 }
 @media(max-width:520px){
   .hero{padding:52px 0 40px}
   .game{padding:44px 0}
-  #island .shots{grid-template-columns:1fr 1fr}
-  #island .shot.sm:last-child{display:none}
+  #island .shots,#ashen .shots{grid-template-columns:1fr 1fr}
+  #island .shot.sm:last-child,#ashen .shot.sm:last-child{display:none}
   #sheep .shots{grid-template-columns:repeat(3,1fr);gap:8px}
   .shot{border-radius:12px}
 }
@@ -103,6 +111,7 @@ footer a{color:var(--dim)}
     <p>직접 만든 작은 게임들을 모아 두었어요. PC와 모바일 모두 링크만 누르면 바로 시작돼요.</p>
     <nav class="jump" aria-label="게임 바로가기">
       <a href="#island">✈️ Island Hopper</a>
+      <a href="#ashen">⚔️ 잿빛 맹세</a>
       <a href="#sheep">🐑 양 세기: 잠들 때까지</a>
     </nav>
   </div>
@@ -141,6 +150,44 @@ footer a{color:var(--dim)}
             <dt>조작</dt><dd>PC 키보드 · 모바일 터치와 기울기</dd>
             <dt>화면</dt><dd>가로 화면, 전체화면 지원</dd>
             <dt>설치</dt><dd>홈 화면에 추가하면 앱처럼 실행</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="game" id="ashen">
+    <div class="wrap">
+      <div class="ghead">
+        <div>
+          <span class="tag">로그라이트 액션 RPG</span><span class="tag">모바일(가로) · PC</span><span class="tag">자동 저장</span>
+          <h2>잿빛 맹세</h2>
+          <p class="lead">마지막 맹세의 불씨를 품은 작은 기사의 쿼터뷰 액션. 갈림길 지도를 골라 3막을 돌파하고, 패링과 회피로 적의 공격을 받아치세요. 쓰러지면 새 지도와 새 적으로 처음부터예요.</p>
+        </div>
+        <a class="play" href="https://flying-brains.github.io/ashen-oath-proto/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg>플레이하기
+        </a>
+      </div>
+      <div class="grid">
+        <div class="shots">
+          <div class="shot big"><img src="img/ao-fight.webp" width="1280" height="720" alt="기사가 도끼를 든 광전사와 해골 병사들에 둘러싸인 전투, 바닥에 빨간 공격 범위가 표시됨" loading="lazy"></div>
+          <div class="shot sm"><img src="img/ao-map.webp" width="720" height="405" alt="전투, 정예, 사건, 휴식, 상점 칸이 이어진 갈림길 지도" loading="lazy"></div>
+          <div class="shot sm"><img src="img/ao-boss.webp" width="720" height="405" alt="재의 마녀가 보라색 마법진을 펼치는 보스전" loading="lazy"></div>
+          <div class="shot sm"><img src="img/ao-perk.webp" width="720" height="405" alt="세 장의 각인 카드 중 하나를 고르는 화면" loading="lazy"></div>
+        </div>
+        <div class="info">
+          <h3>이런 게임이에요</h3>
+          <ul>
+            <li>4타 콤보와 차지 공격, 노란 공격은 패링하고 빨간 장판은 피하는 전투</li>
+            <li>적의 붕괴 게이지를 깨고 처형, 기세를 모아 궁극기 낙인</li>
+            <li>매번 다른 갈림길 지도: 전투 · 정예 · 사건 · 휴식 · 상점</li>
+            <li>전투마다 각인을 골라 쌓고, 같은 계열을 모으면 맹세 각인이 열려요</li>
+            <li>해골 병사부터 광전사, 잿빛 기사까지 8종의 적과 3명의 보스</li>
+          </ul>
+          <dl>
+            <dt>조작</dt><dd>모바일 조이스틱과 버튼 · PC 키보드</dd>
+            <dt>화면</dt><dd>가로 화면, 모바일은 전체화면으로 플레이</dd>
+            <dt>저장</dt><dd>칸마다 자동 저장, 쓰러지면 처음부터</dd>
           </dl>
         </div>
       </div>
@@ -187,7 +234,7 @@ footer a{color:var(--dim)}
 <footer>
   <div class="wrap">
     <span>© Flying Brains</span>
-    <span><a href="https://github.com/flying-brains/island-hopper">Island Hopper 소스</a> · <a href="https://github.com/flying-brains/webhosting">양 세기 소스</a> · <a href="practice.html">예전 연습 페이지</a></span>
+    <span><a href="https://github.com/flying-brains/island-hopper">Island Hopper 소스</a> · <a href="https://github.com/flying-brains/ashen-oath-proto">잿빛 맹세 소스</a> · <a href="https://github.com/flying-brains/webhosting">양 세기 소스</a> · <a href="practice.html">예전 연습 페이지</a></span>
   </div>
 </footer>
 
