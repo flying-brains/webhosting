@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flying Brains 게임</title>
-<meta name="description" content="브라우저에서 바로 즐기는 Flying Brains의 게임: Island Hopper, 각인의 기사, 양 세기">
+<meta name="description" content="브라우저에서 바로 즐기는 Flying Brains의 게임: Island Hopper, 카툰 아일랜드, 각인의 기사, 양 세기">
 <meta property="og:title" content="Flying Brains 게임">
-<meta property="og:description" content="설치 없이 브라우저에서 바로 플레이: 아케이드 비행 Island Hopper, 로그라이트 액션 RPG 각인의 기사, 잠들 때까지 양 세기">
+<meta property="og:description" content="설치 없이 브라우저에서 바로 플레이: 아케이드 비행 Island Hopper, 뭐든 타고 다니는 섬 탐험 카툰 아일랜드, 로그라이트 액션 RPG 각인의 기사, 잠들 때까지 양 세기">
 <meta property="og:image" content="img/ih-sunset.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,6 +65,14 @@ img{display:block;max-width:100%}
 #island .shot.big{grid-column:1/-1;aspect-ratio:16/9}
 #island .shot.sm{aspect-ratio:16/9}
 
+/* 카툰 아일랜드 */
+#toon{--dot:#7fdc83;background:linear-gradient(180deg,#0f3a35 0,var(--bg) 72%)}
+#toon .play{background:linear-gradient(135deg,#ff9a55,#ff7a3c);color:#2b1205;box-shadow:0 10px 30px #ff7a3c44}
+#toon .grid{grid-template-columns:1.6fr 1fr}
+#toon .shots{grid-template-columns:1fr 1fr 1fr}
+#toon .shot.big{grid-column:1/-1;aspect-ratio:16/9}
+#toon .shot.sm{aspect-ratio:16/9}
+
 /* 각인의 기사 */
 #ashen{--dot:#ff8a4a;background:linear-gradient(180deg,#2a1218 0,var(--bg) 72%)}
 #ashen .play{background:linear-gradient(135deg,#ff9a5a,#d8481a);color:#1a0b05;box-shadow:0 10px 30px #ff6a2b44}
@@ -88,14 +96,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 footer a{color:var(--dim)}
 
 @media(max-width:860px){
-  #island .grid,#ashen .grid,#sheep .grid{grid-template-columns:1fr}
+  #island .grid,#toon .grid,#ashen .grid,#sheep .grid{grid-template-columns:1fr}
   .ghead .play{width:100%;justify-content:center}
 }
 @media(max-width:520px){
   .hero{padding:52px 0 40px}
   .game{padding:44px 0}
-  #island .shots,#ashen .shots{grid-template-columns:1fr 1fr}
-  #island .shot.sm:last-child,#ashen .shot.sm:last-child{display:none}
+  #island .shots,#toon .shots,#ashen .shots{grid-template-columns:1fr 1fr}
+  #island .shot.sm:last-child,#toon .shot.sm:last-child,#ashen .shot.sm:last-child{display:none}
   #sheep .shots{grid-template-columns:repeat(3,1fr);gap:8px}
   .shot{border-radius:12px}
 }
@@ -111,6 +119,7 @@ footer a{color:var(--dim)}
     <p>직접 만든 작은 게임들을 모아 두었어요. PC와 모바일 모두 링크만 누르면 바로 시작돼요.</p>
     <nav class="jump" aria-label="게임 바로가기">
       <a href="#island">✈️ Island Hopper</a>
+      <a href="#toon">🏝️ 카툰 아일랜드</a>
       <a href="#ashen">⚔️ 각인의 기사</a>
       <a href="#sheep">🐑 양 세기: 잠들 때까지</a>
       <a href="https://flying-brains.github.io/mech-demolition/">🤖 철거 로봇 조종석</a>
@@ -151,6 +160,44 @@ footer a{color:var(--dim)}
             <dt>조작</dt><dd>PC 키보드 · 모바일 터치와 기울기</dd>
             <dt>화면</dt><dd>가로 화면, 전체화면 지원</dd>
             <dt>설치</dt><dd>홈 화면에 추가하면 앱처럼 실행</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="game" id="toon">
+    <div class="wrap">
+      <div class="ghead">
+        <div>
+          <span class="tag">3D 오픈월드 샌드박스</span><span class="tag">모바일(가로) · PC</span><span class="tag">혼자 느긋하게</span>
+          <h2>카툰 아일랜드</h2>
+          <p class="lead">뭐든 타고 어디든 가는 2km 섬 탐험. 작은 로봇이 되어 마을과 산, 바다를 누비고, 눈에 띄는 탈것은 전부 몰아 보세요. 정해진 임무는 없어요.</p>
+        </div>
+        <a class="play" href="https://flying-brains.github.io/toon-island/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg>플레이하기
+        </a>
+      </div>
+      <div class="grid">
+        <div class="shots">
+          <div class="shot big"><img src="img/ti-cover.webp" width="1280" height="720" alt="카툰 아일랜드 제목과 시계탑 광장, 눈 덮인 산이 보이는 섬 풍경" loading="lazy"></div>
+          <div class="shot sm"><img src="img/ti-heli.webp" width="720" height="405" alt="빨간 헬리콥터가 전자석으로 자동차를 들어 올린 모습" loading="lazy"></div>
+          <div class="shot sm"><img src="img/ti-monster.webp" width="720" height="405" alt="폐차장에서 작은 차를 밟고 넘어가는 보라색 몬스터 트럭" loading="lazy"></div>
+          <div class="shot sm"><img src="img/ti-ufo.webp" width="720" height="405" alt="밤 마을에서 UFO가 빛기둥으로 자동차를 끌어올리는 모습" loading="lazy"></div>
+        </div>
+        <div class="info">
+          <h3>이런 게임이에요</h3>
+          <ul>
+            <li>스포츠카와 중장비부터 헬리콥터, 호버크래프트, 사족보행 메카까지 30종이 넘는 탈것</li>
+            <li>부딪히면 찌그러지고 뒤집히는 자동차, 차를 납작하게 밟는 몬스터 트럭</li>
+            <li>폐차장 압축기, 자동차 볼링장, 인간 대포, 서킷, 놀이공원</li>
+            <li>안에 들어가 볼 수 있는 집과 가게, 섬 곳곳에 숨은 별 24개와 비밀 장소</li>
+            <li>낮과 밤이 흐르고, 드물게 화재나 추격전, UFO가 나타나요</li>
+          </ul>
+          <dl>
+            <dt>조작</dt><dd>모바일 조이스틱과 버튼 · PC 키보드와 마우스</dd>
+            <dt>화면</dt><dd>가로 화면 추천, 전체화면 지원</dd>
+            <dt>저장</dt><dd>서킷 기록과 설정은 브라우저에 저장</dd>
           </dl>
         </div>
       </div>
@@ -235,7 +282,7 @@ footer a{color:var(--dim)}
 <footer>
   <div class="wrap">
     <span>© Flying Brains</span>
-    <span><a href="https://github.com/flying-brains/island-hopper">Island Hopper 소스</a> · <a href="https://github.com/flying-brains/ashen-oath-proto">각인의 기사 소스</a> · <a href="https://github.com/flying-brains/webhosting">양 세기 소스</a> · <a href="practice.html">예전 연습 페이지</a></span>
+    <span><a href="https://github.com/flying-brains/island-hopper">Island Hopper 소스</a> · <a href="https://github.com/flying-brains/toon-island">카툰 아일랜드 소스</a> · <a href="https://github.com/flying-brains/ashen-oath-proto">각인의 기사 소스</a> · <a href="https://github.com/flying-brains/webhosting">양 세기 소스</a> · <a href="practice.html">예전 연습 페이지</a></span>
   </div>
 </footer>
 
